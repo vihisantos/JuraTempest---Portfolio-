@@ -26,6 +26,7 @@ See [docs/ARCHITECTURE.md](https://github.com/vihisantos/JuraTempest---Portfolio
 |------|--------|
 | Product Owner | Usuário |
 | Tech Lead | ChatGPT |
+| Merge Manager | Merge Manager (skill) |
 | Developer | OpenBot |
 | QA Lead | QA Lead (skill) |
 | Game Designer | Game Designer (skill) |
