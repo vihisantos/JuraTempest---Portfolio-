@@ -15,6 +15,7 @@ npm run dev       # Development server
 npm run build     # Production build
 npm run preview   # Preview production build
 npm run lint      # ESLint
+npm run format    # Prettier formatting
 npm run test      # Run tests
 npm run typecheck # TypeScript type checking
 ```
