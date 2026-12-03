@@ -1,0 +1,3 @@
+# Architecture baseline
+
+TEMPEST: Another World is a browser-first isometric RPG portfolio, packaged for Windows with Tauri 2. React + TypeScript + Vite render the UI; Phaser owns the isometric world; framework-independent Core owns quests, dialogue, progression and portfolio content. Tiled is the map authoring source. A typed event bridge connects React and Phaser without exposing Phaser objects. IndexedDB is the initial SaveRepository. Tauri capabilities must follow least privilege and CSP must be restrictive. Phaser 4.x remains conditional on an isometric Tiled proof-of-concept; otherwise evaluate Phaser 3 and record an ADR.
