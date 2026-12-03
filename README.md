@@ -19,7 +19,7 @@ npm run typecheck # TypeScript type checking
 ```
 
 ## Architecture
-See [docs/ARCHITECTURE.md](../JuraTempest%20-%20Portfolio/docs/ARCHITECTURE.md) for full architecture documentation.
+See [docs/ARCHITECTURE.md](https://github.com/vihisantos/JuraTempest---Portfolio-/blob/main/docs/ARCHITECTURE.md) for full architecture documentation.
 
 ## Team
 | Role | Status |
