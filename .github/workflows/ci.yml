@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: windows-latest
@@ -16,6 +19,7 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
+      - run: npm audit
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test

@@ -1,6 +1,6 @@
 # JuraTempest — Worktree Development
 
-> **Status:** Phase 0 — Foundation in progress
+> **Status:** Phase 0 — React/Vite/TypeScript foundation implemented; Phaser integration and Tauri shell pending
 
 ## Stack
 - **UI:** React + TypeScript
@@ -11,30 +11,29 @@
 
 ## Scripts
 ```bash
-npm run dev      # Development server
-npm run build    # Production build
-npm run preview  # Preview production build
-npm run test     # Run tests
+npm run dev       # Development server
+npm run build     # Production build
+npm run preview   # Preview production build
+npm run lint      # ESLint
+npm run format    # Prettier formatting
+npm run test      # Run tests
 npm run typecheck # TypeScript type checking
 ```
 
-## Architecture
-See [docs/ARCHITECTURE.md](https://github.com/vihisantos/JuraTempest---Portfolio-/blob/main/docs/ARCHITECTURE.md) for full architecture documentation.
-
 ## Team
-| Role | Status |
-|------|--------|
+| Role / Function | Assignment |
+|-----------------|------------|
 | Product Owner | Usuário |
 | Tech Lead | ChatGPT |
 | Merge Manager | Merge Manager (skill) |
 | Developer | OpenBot |
-| QA Lead | QA Lead (skill) |
-| Game Designer | Game Designer (skill) |
-| Narrative Designer | Narrative Designer (skill) |
-| Researcher | Researcher (skill) |
+| QA Lead | Independent QA and release verification |
+| Game Designer | Gameplay, levels, and visual direction |
+| Narrative Designer | Lore, campaign, and dialogue |
+| Researcher | Reusable skill: `.agents/skills/researcher/SKILL.md` |
 
 ## Phase 0 — Foundation
-- [ ] React/Vite/TypeScript workspace
-- [ ] Lint, typecheck, Vitest, CI
+- [x] React/Vite/TypeScript workspace
+- [x] Lint, typecheck, Vitest, CI
 - [ ] Phaser integration and lifecycle
 - [ ] Tauri 2 shell and security baseline
