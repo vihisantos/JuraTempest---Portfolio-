@@ -22,10 +22,11 @@ npm run typecheck # TypeScript type checking
 
 ## Team
 | Role / Function | Assignment |
-|-----------------|------------|
+|------------------|------------|
 | Product Owner | Usuário |
 | Tech Lead | ChatGPT |
 | Merge Manager | Merge Manager (skill) |
+| Orchestrotor | Orchestrotor (skill) |
 | Developer | OpenBot |
 | QA Lead | Independent QA and release verification |
 | Game Designer | Gameplay, levels, and visual direction |
