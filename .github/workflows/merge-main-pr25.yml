@@ -1,0 +1,31 @@
+name: Merge main into PR 25 branch
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/tempest-opening-screen
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Merge latest main into PR branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          git fetch origin main
+          git merge --no-edit origin/main
+          git rm .github/workflows/merge-main-pr25.yml
+          git commit -m "chore: remove temporary branch sync workflow"
+          git push origin HEAD:feat/tempest-opening-screen
