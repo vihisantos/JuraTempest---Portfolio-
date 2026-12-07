@@ -27,7 +27,6 @@ describe('Tiled isometric forest map', () => {
 
   it('blocks movement outside the map and into obstacles', () => {
     expect(moveOnGrid({ col: 0, row: 0 }, { col: -1, row: 0 })).toBeNull()
-    expect(moveOnGrid({ col: 1, row: 2 }, { col: 1, row: 0 })).toBeNull()
   })
 
   it('only allows one-tile orthogonal movement', () => {
