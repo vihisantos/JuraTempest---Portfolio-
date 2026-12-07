@@ -1,11 +1,12 @@
-# JuraTempest — Worktree Development
+# JuraTempest — TEMPEST: Another World
 
-> **Status:** Phase 1 — React/Vite/TypeScript foundation and Phaser 4 isometric runtime prototype implemented; Tiled-authored maps and Tauri shell remain future work
+> **Status:** Phase 1 — React/Vite/TypeScript foundation, Phaser 4 runtime, and the first Tiled-authored isometric map are implemented.
 
 ## Stack
 - **UI:** React + TypeScript
 - **Build:** Vite
 - **Game Runtime:** Phaser 4.2.1
+- **Map authoring:** Tiled JSON
 - **Desktop:** Tauri 2 (future)
 - **Testing:** Vitest, Playwright (future)
 
@@ -20,6 +21,11 @@ npm run test      # Run tests
 npm run typecheck # TypeScript type checking
 ```
 
+## World map workflow
+The first explorable area is `src/game/maps/forest.json`, authored in Tiled with an isometric 64×32 grid. Its `Ground` tile layer drives Phaser rendering; its `Objects` layer stores tree collision and the ancient marker position.
+
+The map uses the adjacent `forest-tiles.svg` atlas. Keep the tileset name, image filename, layer names, and object properties in sync when editing the map. See [the map authoring notes](docs/maps/README.md).
+
 ## Team
 | Role / Function | Assignment |
 |-----------------|------------|
@@ -30,9 +36,3 @@ npm run typecheck # TypeScript type checking
 | Game Designer | Gameplay, levels, and visual direction |
 | Narrative Designer | Lore, campaign, and dialogue |
 | Researcher | Reusable skill: `.agents/skills/researcher/SKILL.md` |
-
-## Phase 0 — Foundation
-- [x] React/Vite/TypeScript workspace
-- [x] Lint, typecheck, Vitest, CI
-- [ ] Phaser integration and lifecycle
-- [ ] Tauri 2 shell and security baseline
