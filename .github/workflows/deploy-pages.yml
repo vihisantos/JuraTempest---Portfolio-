@@ -51,7 +51,9 @@ jobs:
             if (!assetUrl.startsWith(base + 'assets/')) {
               throw new Error(`JavaScript asset has an unexpected URL: ${assetUrl}`)
             }
-            const assetPath = join('dist', assetUrl.slice(1))
+            // Vite writes assets under dist/assets; the repository base is a URL prefix,
+            // not a physical directory inside dist.
+            const assetPath = join('dist', assetUrl.slice(base.length))
             if (!existsSync(assetPath)) {
               throw new Error(`Referenced JavaScript asset is missing: ${assetPath}`)
             }
