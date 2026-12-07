@@ -22,9 +22,12 @@ npm run typecheck # TypeScript type checking
 ```
 
 ## World map workflow
-The first explorable area is `src/game/maps/forest.json`, authored in Tiled with an isometric 64×32 grid. Its `Ground` tile layer drives Phaser rendering; its `Objects` layer stores tree collision and the ancient marker position.
+The first explorable area is `src/game/maps/forest.json`, authored in Tiled with an isometric 64×32 grid. The Bosque do Limiar currently spans 40×40 tiles, with a winding trail extending into the new woodland. Its `Ground` tile layer drives Phaser rendering; its `Objects` layer stores tree collision and the ancient marker position.
 
 The map uses the adjacent `forest-tiles.png` atlas (with `forest-tiles.svg` as its editable vector source). Keep the tileset name, image filename, layer names, and object properties in sync when editing the map. Small flowers, ferns, and stones are rendered as non-blocking environmental details from `src/game/forest-decoration.ts`; their positions stay separate from Tiled collision objects. The first forest guide is defined in `src/game/forest-npcs.ts`; approach an NPC and press `E` (or use the dialogue action) to talk. See [the map authoring notes](docs/maps/README.md).
+
+## Dialogue content
+NPC dialogue is authored as data in `src/game/dialogues.ts`, independently from React and Phaser. Each definition has a `startNodeId` and a list of nodes. Nodes can link to another node with `nextNodeId`, or expose player choices with `choices`; each choice points to a valid `nextNodeId`. The pure runtime in `src/game/dialogue-runtime.ts` resolves transitions and validates references. Add new dialogue definitions to the `DIALOGUES` registry and reference them from an NPC's `dialogueId`.
 
 ## Team
 | Role / Function | Assignment |

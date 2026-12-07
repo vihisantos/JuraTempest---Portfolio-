@@ -11,8 +11,9 @@ import {
 
 const TILE_WIDTH = 64
 const TILE_HEIGHT = 32
-const MAP_BOUNDS = { width: 832, height: 520 }
-const ORIGIN = { x: 416, y: 72 }
+const MAP_SIZE = 40
+const MAP_BOUNDS = { width: MAP_SIZE * 64, height: MAP_SIZE * 40 }
+const ORIGIN = { x: MAP_SIZE * 32, y: 72 }
 
 export class IsometricWorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Graphics

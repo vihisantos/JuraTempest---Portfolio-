@@ -13,7 +13,7 @@ type TiledLayer = {
 }
 type TiledMap = { layers: TiledLayer[] }
 
-export const GRID_SIZE = 13
+export const GRID_SIZE = 40
 export const START_POSITION: GridPosition = Object.freeze({ col: 6, row: 9 })
 
 const tiledMap = forestMap as unknown as TiledMap
