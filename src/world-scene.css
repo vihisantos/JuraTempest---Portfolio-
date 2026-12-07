@@ -615,3 +615,12 @@
 .rpg-loading > span:last-child { color: rgb(244 237 223 / 55%); font-size: 9px; letter-spacing: .1em; }
 @keyframes rpg-loading-pulse { 0%, 100% { opacity: .45; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .rpg-loading__sigil { animation: none; } }
+
+
+.rpg-quest__objectives { display: grid; gap: 10px; margin-top: 18px; padding: 0; list-style: none; }
+.rpg-quest__objectives li { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 7px; padding: 10px; border: 1px solid rgb(232 201 139 / 14%); background: rgb(255 255 255 / 2%); }
+.rpg-quest__objectives li > span { color: #e8c98b; }
+.rpg-quest__objectives li.is-complete { border-color: rgb(117 166 127 / 35%); color: #a8c9a7; }
+.rpg-quest__objectives li.is-complete > span { color: #a8c9a7; }
+.rpg-quest__objectives small { color: rgb(244 237 223 / 48%); font-size: 8px; white-space: nowrap; }
+.rpg-quest__complete { margin-top: 16px; color: #a8c9a7 !important; }

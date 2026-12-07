@@ -7,6 +7,8 @@ import {
   type DialogueSession,
 } from './game/dialogue-runtime'
 import { DIALOGUES } from './game/dialogues'
+import { createQuestProgress, recordQuestEvent } from './game/quest-runtime'
+import { FOREST_EXPLORATION_QUEST } from './game/quests'
 import {
   START_POSITION,
   moveOnGrid,
@@ -37,6 +39,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   const [message, setMessage] = useState('Explore o bosque. Há algo antigo esperando ao norte.')
   const [steps, setSteps] = useState(0)
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null)
+  const [questProgress, setQuestProgress] = useState(() => createQuestProgress(FOREST_EXPLORATION_QUEST))
   const [activePanel, setActivePanel] = useState<MenuPanel | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(true)
@@ -63,6 +66,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
       return
     }
 
+    setQuestProgress((progress) => recordQuestEvent(FOREST_EXPLORATION_QUEST, progress, 'talk-to-forest-guide'))
     setDialogue({ dialogueId: definition.id, nodeId: definition.startNodeId })
   }, [player])
 
@@ -87,6 +91,11 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   const continueDialogue = useCallback((choiceId?: string) => {
     if (!dialogue || !activeDialogue || !currentNode) return
     const nextNode = advanceDialogue(activeDialogue, currentNode.id, choiceId)
+    if (choiceId === 'landmark') {
+      const nextProgress = recordQuestEvent(FOREST_EXPLORATION_QUEST, questProgress, 'ask-about-landmark')
+      setQuestProgress(nextProgress)
+      if (nextProgress.status === 'completed') setMessage('Missão concluída: O Bosque do Limiar. Você descobriu a história do marco antigo!')
+    }
     if (!nextNode) {
       setDialogue(null)
       setMessage('A conversa terminou. O bosque aguarda seus próximos passos.')
@@ -94,7 +103,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
     }
 
     setDialogue({ ...dialogue, nodeId: nextNode.id })
-  }, [activeDialogue, currentNode, dialogue])
+  }, [activeDialogue, currentNode, dialogue, questProgress])
 
   const togglePanel = (panel: MenuPanel) => {
     setActivePanel((current) => current === panel ? null : panel)
@@ -294,10 +303,22 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
             )}
             {activePanel === 'journal' && (
               <article className="rpg-quest">
-                <span>MISSÃO ATUAL · EXPLORAÇÃO</span>
-                <h3>O Bosque do Limiar</h3>
-                <p>Explore a floresta e descubra quem guarda os caminhos antigos.</p>
-                <ul><li>Entre no bosque</li><li>Encontre o Guardião do Bosque</li></ul>
+                <span>{questProgress.status === 'completed' ? 'MISSÃO CONCLUÍDA' : 'MISSÃO ATUAL · EXPLORAÇÃO'}</span>
+                <h3>{FOREST_EXPLORATION_QUEST.title}</h3>
+                <p>{FOREST_EXPLORATION_QUEST.description}</p>
+                <ul className="rpg-quest__objectives">
+                  {FOREST_EXPLORATION_QUEST.objectives.map((objective) => {
+                    const completed = questProgress.objectives[objective.id] >= objective.requiredCount
+                    return (
+                      <li className={completed ? 'is-complete' : ''} key={objective.id}>
+                        <span aria-hidden="true">{completed ? '✓' : '◇'}</span>
+                        {objective.description}
+                        <small>{Math.min(questProgress.objectives[objective.id], objective.requiredCount)} / {objective.requiredCount}</small>
+                      </li>
+                    )
+                  })}
+                </ul>
+                {questProgress.status === 'completed' && <p className="rpg-quest__complete">Todas as etapas foram concluídas.</p>}
               </article>
             )}
             {activePanel === 'settings' && (
