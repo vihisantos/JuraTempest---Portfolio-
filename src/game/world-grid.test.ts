@@ -12,7 +12,7 @@ import {
 describe('Tiled isometric forest map', () => {
   it('keeps the starting tile inside the walkable map', () => {
     expect(isWalkable(START_POSITION)).toBe(true)
-    expect(GRID_SIZE).toBe(13)
+    expect(GRID_SIZE).toBe(40)
   })
 
   it('derives tree collision from the Tiled object layer', () => {
