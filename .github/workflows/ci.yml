@@ -2,12 +2,11 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
   push:
-    branches: [main]
+    branches: [main, feat/tempest-opening-screen]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -18,6 +17,18 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
+      - name: Refresh lockfile on feature branch
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: refresh lockfile for patched ESLint"
+            git push
+          fi
       - run: npm ci
       - run: npm audit
       - run: npm run lint
