@@ -4,6 +4,7 @@ import { FOREST_NPCS } from './forest-npcs'
 import {
   ANCIENT_MARKER_POSITION,
   BLOCKED_TILES,
+  ROAD_SIGN_POSITION,
   START_POSITION,
   toIsometricPosition,
   type GridPosition,
@@ -51,6 +52,7 @@ export class IsometricWorldScene extends Phaser.Scene {
     this.drawForestDetails()
     this.drawForestNpcs()
     this.drawAncientMarker()
+    this.drawRoadSign()
     this.createPlayer()
 
     this.cameras.main.setBounds(0, 0, MAP_BOUNDS.width, MAP_BOUNDS.height)
@@ -68,9 +70,10 @@ export class IsometricWorldScene extends Phaser.Scene {
       tree.fillStyle(0x594638, 1)
       tree.fillRect(-4, -2, 8, 26)
       tree.fillStyle(0x315b46, 1)
-      tree.fillTriangle(-22, 0, 22, 0, 0, -52)
+      tree.fillTriangle(-26, 0, 26, 0, 0, -58)
       tree.fillStyle(0x709568, 1)
-      tree.fillTriangle(-15, -20, 15, -20, 0, -61)
+      tree.fillTriangle(-22, -17, 22, -17, 0, -70)
+      tree.fillTriangle(-15, -34, 15, -34, 0, -82)
       tree.setPosition(x, y - 10)
       tree.setDepth(y + 10)
     })
@@ -153,6 +156,17 @@ export class IsometricWorldScene extends Phaser.Scene {
     marker.fillCircle(0, -22, 5)
     marker.setPosition(x, y - 12)
     marker.setDepth(y)
+  }
+
+  private drawRoadSign(): void {
+    const { x, y } = toIsometricPosition(ROAD_SIGN_POSITION, ORIGIN, TILE_WIDTH, TILE_HEIGHT)
+    const sign = this.add.graphics()
+    sign.fillStyle(0x594638, 1); sign.fillRect(-2, -20, 4, 30)
+    sign.fillStyle(0x8f7048, 1); sign.fillRoundedRect(-27, -39, 54, 19, 3)
+    sign.lineStyle(2, 0xe8c98b, 1); sign.strokeRoundedRect(-27, -39, 54, 19, 3)
+    sign.fillStyle(0xf5e5b8, 1); sign.fillTriangle(19, -29, 10, -34, 10, -24)
+    sign.setPosition(x, y - 5); sign.setDepth(y + 5)
+    this.add.text(x - 5, y - 35, 'TEMPEST', { color: '#fff0c9', fontFamily: 'Georgia, serif', fontSize: '8px', fontStyle: 'bold' }).setOrigin(0.5).setDepth(y + 6)
   }
 
   private createPlayer(): void {

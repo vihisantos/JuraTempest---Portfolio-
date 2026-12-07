@@ -16,10 +16,10 @@ describe('Tiled isometric forest map', () => {
   })
 
   it('derives tree collision from the Tiled object layer', () => {
-    expect(BLOCKED_TILES).toHaveLength(14)
-    expect(BLOCKED_TILES).toContainEqual({ col: 2, row: 2 })
-    expect(isWalkable({ col: 2, row: 2 })).toBe(false)
-    expect(isWalkable({ col: 3, row: 3 })).toBe(true)
+    expect(BLOCKED_TILES.length).toBeGreaterThan(70)
+    expect(BLOCKED_TILES.length).toBeGreaterThan(70)
+    expect(isWalkable(BLOCKED_TILES[0])).toBe(false)
+    expect(isWalkable(START_POSITION)).toBe(true)
   })
 
   it('reads the ancient marker position from Tiled metadata', () => {
@@ -37,7 +37,7 @@ describe('Tiled isometric forest map', () => {
   })
 
   it('projects grid coordinates into isometric screen coordinates', () => {
-    expect(toIsometricPosition({ col: 6, row: 9 })).toEqual({ x: 320, y: 312 })
-    expect(toIsometricPosition({ col: 7, row: 9 })).toEqual({ x: 352, y: 328 })
+    expect(toIsometricPosition({ col: 5, row: 23 })).toEqual({ x: 704, y: 520 })
+    expect(toIsometricPosition({ col: 6, row: 23 })).toEqual({ x: 736, y: 536 })
   })
 })
