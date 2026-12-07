@@ -26,7 +26,7 @@ export class IsometricWorldScene extends Phaser.Scene {
     )
     this.load.image(
       'forest-tiles',
-      new URL('./maps/forest-tiles.svg', import.meta.url).href,
+      new URL('./maps/forest-tiles.png', import.meta.url).href,
     )
   }
 
