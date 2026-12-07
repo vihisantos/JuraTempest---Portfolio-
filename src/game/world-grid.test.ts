@@ -17,7 +17,6 @@ describe('Tiled isometric forest map', () => {
 
   it('derives tree collision from the Tiled object layer', () => {
     expect(BLOCKED_TILES.length).toBeGreaterThan(70)
-    expect(BLOCKED_TILES.length).toBeGreaterThan(70)
     expect(isWalkable(BLOCKED_TILES[0])).toBe(false)
     expect(isWalkable(START_POSITION)).toBe(true)
   })
@@ -32,7 +31,7 @@ describe('Tiled isometric forest map', () => {
   })
 
   it('only allows one-tile orthogonal movement', () => {
-    expect(moveOnGrid(START_POSITION, { col: 0, row: -1 })).toEqual({ col: 6, row: 8 })
+    expect(moveOnGrid(START_POSITION, { col: 0, row: -1 })).toEqual({ col: 5, row: 22 })
     expect(moveOnGrid(START_POSITION, { col: 1, row: 1 })).toBeNull()
   })
 
