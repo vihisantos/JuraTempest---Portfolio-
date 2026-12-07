@@ -3,14 +3,14 @@
   "version": "0.0.1",
   "type": "module",
   "engines": {
-    "node": "^20.9.0 || ^22.0.0 || >=24.0.0"
+    "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint . --ext .ts,.tsx --ignore-path .gitignore",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write ."
   },
@@ -19,6 +19,7 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@testing-library/dom": "10.4.1",
     "@testing-library/jest-dom": "6.4.5",
     "@testing-library/react": "16.3.3",
@@ -27,9 +28,9 @@
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
     "@vitejs/plugin-react": "^4.2.1",
-    "eslint": "^8.57.0",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-react": "^7.34.0",
+    "globals": "^17.15.0",
     "jsdom": "^24.1.0",
     "prettier": "^3.2.5",
     "typescript": "^5.4.5",
