@@ -2,7 +2,15 @@ import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 
-vi.mock('./PhaserWorld', () => ({ default: () => null }))
+vi.mock('./PhaserWorld', async () => {
+  const React = await import('react')
+  return {
+    default: ({ onReady }: { onReady?: () => void }) => {
+      React.useEffect(() => { onReady?.() }, [onReady])
+      return null
+    },
+  }
+})
 import App from './App'
 
 describe('Tempest opening experience', () => {

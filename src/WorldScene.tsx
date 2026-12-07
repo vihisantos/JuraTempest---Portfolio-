@@ -40,6 +40,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   const [activePanel, setActivePanel] = useState<MenuPanel | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(true)
+  const [isLoading, setIsLoading] = useState(true)
   const nearbyNpc = findNearbyForestNpc(player)
   const activeDialogue = dialogue ? DIALOGUES[dialogue.dialogueId] : undefined
   const currentNode = activeDialogue && dialogue
@@ -203,11 +204,19 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
       </header>
 
       <section className="world-viewport" aria-label="Área explorável do Bosque do Limiar">
-        <PhaserWorld position={player} />
+        <PhaserWorld position={player} isPaused={isPaused} soundEnabled={soundEnabled} onReady={() => setIsLoading(false)} />
         <span className="sr-only" role="img" aria-label="Personagem do jogador">
           Personagem do jogador no bosque
         </span>
       </section>
+
+      {isLoading && (
+        <div className="rpg-loading" role="status" aria-live="polite">
+          <span className="rpg-loading__sigil">✦</span>
+          <strong>Preparando sua jornada</strong>
+          <span>Carregando o Bosque do Limiar...</span>
+        </div>
+      )}
 
       <div className="world-location" aria-live="polite">
         <span className="world-location__pin" aria-hidden="true">✦</span>
@@ -293,10 +302,10 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
             )}
             {activePanel === 'settings' && (
               <div className="rpg-settings">
-                <div><span><strong>Áudio do jogo</strong><small>Ativar sons e música quando disponíveis</small></span>
+                <div><span><strong>Áudio do jogo</strong><small>Controla o áudio do jogo</small></span>
                   <button aria-pressed={soundEnabled} className={soundEnabled ? 'is-on' : ''} onClick={() => setSoundEnabled((enabled) => !enabled)} type="button">{soundEnabled ? 'Ligado' : 'Desligado'}</button>
                 </div>
-                <p>As configurações serão ampliadas conforme novos recursos forem adicionados.</p>
+                <p>O áudio será ativado quando a trilha sonora e os efeitos forem adicionados.</p>
               </div>
             )}
           </div>
