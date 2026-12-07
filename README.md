@@ -1,6 +1,6 @@
 # JuraTempest — TEMPEST: Another World
 
-> **Status:** Phase 1 — React/Vite/TypeScript foundation, Phaser 4 runtime, and the first Tiled-authored isometric map are implemented.
+> **Status:** Phase 1 — React/Vite/TypeScript foundation, Phaser 4 runtime, first Tiled-authored isometric map, branching dialogue, and RPG interface foundation.
 
 ## Stack
 - **UI:** React + TypeScript
@@ -28,6 +28,9 @@ The map uses the adjacent `forest-tiles.png` atlas (with `forest-tiles.svg` as i
 
 ## Dialogue content
 NPC dialogue is authored as data in `src/game/dialogues.ts`, independently from React and Phaser. Each definition has a `startNodeId` and a list of nodes. Nodes can link to another node with `nextNodeId`, or expose player choices with `choices`; each choice points to a valid `nextNodeId`. The pure runtime in `src/game/dialogue-runtime.ts` resolves transitions and validates references. Add new dialogue definitions to the `DIALOGUES` registry and reference them from an NPC's `dialogueId`.
+
+## RPG interface
+The exploration HUD exposes the current region, player status, movement count, and quick access to Character, Inventory, Skills, Quest Journal, and Settings. Menus can be opened with their on-screen controls or keyboard shortcuts (C, I, K, J, O), and closed with Escape. Escape also toggles the pause screen when no menu is open. Movement is locked while a menu, dialogue, or pause overlay is active. The current inventory and skills screens are intentional empty states until their gameplay systems are implemented.
 
 ## Team
 | Role / Function | Assignment |

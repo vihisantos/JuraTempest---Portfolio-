@@ -14,16 +14,38 @@ import {
 } from './game/world-grid'
 import './world-scene.css'
 
+type MenuPanel = 'character' | 'inventory' | 'skills' | 'journal' | 'settings'
+
+const MENU_ITEMS: { id: MenuPanel; label: string; shortcut: string }[] = [
+  { id: 'character', label: 'Personagem', shortcut: 'C' },
+  { id: 'inventory', label: 'Inventário', shortcut: 'I' },
+  { id: 'skills', label: 'Habilidades', shortcut: 'K' },
+  { id: 'journal', label: 'Diário de missões', shortcut: 'J' },
+  { id: 'settings', label: 'Configurações', shortcut: 'O' },
+]
+
+const PANEL_TITLES: Record<MenuPanel, string> = {
+  character: 'Personagem',
+  inventory: 'Inventário',
+  skills: 'Habilidades',
+  journal: 'Diário de missões',
+  settings: 'Configurações',
+}
+
 function WorldScene({ onReturn }: { onReturn: () => void }) {
   const [player, setPlayer] = useState<GridPosition>(START_POSITION)
   const [message, setMessage] = useState('Explore o bosque. Há algo antigo esperando ao norte.')
   const [steps, setSteps] = useState(0)
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null)
+  const [activePanel, setActivePanel] = useState<MenuPanel | null>(null)
+  const [isPaused, setIsPaused] = useState(false)
+  const [soundEnabled, setSoundEnabled] = useState(true)
   const nearbyNpc = findNearbyForestNpc(player)
   const activeDialogue = dialogue ? DIALOGUES[dialogue.dialogueId] : undefined
   const currentNode = activeDialogue && dialogue
     ? getDialogueNode(activeDialogue, dialogue.nodeId)
     : undefined
+  const isInputLocked = Boolean(activePanel || isPaused || dialogue)
 
   const interact = useCallback(() => {
     const npc = findNearbyForestNpc(player)
@@ -44,7 +66,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   }, [player])
 
   const move = useCallback((colDelta: number, rowDelta: number) => {
-    if (dialogue) return
+    if (isInputLocked) return
 
     const next = moveOnGrid(player, { col: colDelta, row: rowDelta })
     if (!next || isForestNpcTile(next)) {
@@ -59,7 +81,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
         ? 'As pedras antigas vibram sob seus pés...'
         : 'O Bosque do Limiar se estende diante de você.',
     )
-  }, [dialogue, player])
+  }, [isInputLocked, player])
 
   const continueDialogue = useCallback((choiceId?: string) => {
     if (!dialogue || !activeDialogue || !currentNode) return
@@ -73,6 +95,10 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
     setDialogue({ ...dialogue, nodeId: nextNode.id })
   }, [activeDialogue, currentNode, dialogue])
 
+  const togglePanel = (panel: MenuPanel) => {
+    setActivePanel((current) => current === panel ? null : panel)
+  }
+
   useEffect(() => {
     const directions: Record<string, [number, number]> = {
       ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
@@ -80,8 +106,33 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
       ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
       ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
     }
+    const shortcuts: Record<string, MenuPanel> = {
+      c: 'character',
+      i: 'inventory',
+      k: 'skills',
+      j: 'journal',
+      o: 'settings',
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        if (activePanel) {
+          setActivePanel(null)
+        } else {
+          setIsPaused((paused) => !paused)
+        }
+        return
+      }
+
+      const shortcut = shortcuts[event.key.toLowerCase()]
+      if (shortcut && !dialogue && !isPaused) {
+        event.preventDefault()
+        setActivePanel((current) => current === shortcut ? null : shortcut)
+        return
+      }
+
+      if (activePanel || isPaused) return
       if (event.key.toLowerCase() === 'e' && !dialogue) {
         event.preventDefault()
         interact()
@@ -102,7 +153,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [continueDialogue, currentNode, dialogue, interact, move])
+  }, [activePanel, continueDialogue, currentNode, dialogue, interact, isPaused, move])
 
   return (
     <main className="world-scene">
@@ -115,13 +166,40 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
             <small>BOSQUE DO LIMIAR</small>
           </span>
         </div>
-        <div className="world-hud__status">
-          <span className="world-hud__level">NÍVEL 01</span>
-          <span className="world-hud__steps">{steps.toString().padStart(3, '0')} PASSOS</span>
+        <div className="world-hud__player">
+          <div className="world-hud__player-heading">
+            <strong>VIAJANTE</strong>
+            <span>NÍVEL 01</span>
+          </div>
+          <div className="world-hud__meter" aria-label="Vida: 100 de 100">
+            <span className="world-hud__meter-fill world-hud__meter-fill--health" />
+          </div>
+          <div className="world-hud__meter world-hud__meter--mana" aria-label="Energia: 40 de 40">
+            <span className="world-hud__meter-fill world-hud__meter-fill--mana" />
+          </div>
         </div>
-        <button aria-label="Voltar ao menu" className="world-hud__back" onClick={onReturn} type="button">
-          ← MENU
-        </button>
+        <nav className="world-hud__menu" aria-label="Menus do jogo">
+          {MENU_ITEMS.map((item) => (
+            <button
+              aria-pressed={activePanel === item.id}
+              className={activePanel === item.id ? 'is-active' : ''}
+              key={item.id}
+              onClick={() => togglePanel(item.id)}
+              type="button"
+            >
+              <span>{item.label}</span>
+              <kbd>{item.shortcut}</kbd>
+            </button>
+          ))}
+          <button
+            aria-label={isPaused ? 'Retomar jogo' : 'Pausar jogo'}
+            className="world-hud__pause"
+            onClick={() => setIsPaused((paused) => !paused)}
+            type="button"
+          >
+            {isPaused ? '▶' : 'Ⅱ'}
+          </button>
+        </nav>
       </header>
 
       <section className="world-viewport" aria-label="Área explorável do Bosque do Limiar">
@@ -130,6 +208,12 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
           Personagem do jogador no bosque
         </span>
       </section>
+
+      <div className="world-location" aria-live="polite">
+        <span className="world-location__pin" aria-hidden="true">✦</span>
+        <span><small>LOCALIZAÇÃO ATUAL</small><strong>Bosque do Limiar</strong></span>
+        <span className="world-location__steps">{steps.toString().padStart(3, '0')} PASSOS</span>
+      </div>
 
       <aside className="world-dialogue" aria-live="polite" aria-atomic="true">
         <span className="world-dialogue__portrait">✦</span>
@@ -159,17 +243,78 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
       </aside>
 
       <div className="world-controls" aria-label="Controles de movimento">
-        <button aria-label="Mover para cima" onClick={() => move(0, -1)} type="button">↑</button>
+        <button aria-label="Mover para cima" disabled={isInputLocked} onClick={() => move(0, -1)} type="button">↑</button>
         <div>
-          <button aria-label="Mover para esquerda" onClick={() => move(-1, 0)} type="button">←</button>
-          <button aria-label="Mover para baixo" onClick={() => move(0, 1)} type="button">↓</button>
-          <button aria-label="Mover para direita" onClick={() => move(1, 0)} type="button">→</button>
+          <button aria-label="Mover para esquerda" disabled={isInputLocked} onClick={() => move(-1, 0)} type="button">←</button>
+          <button aria-label="Mover para baixo" disabled={isInputLocked} onClick={() => move(0, 1)} type="button">↓</button>
+          <button aria-label="Mover para direita" disabled={isInputLocked} onClick={() => move(1, 0)} type="button">→</button>
         </div>
       </div>
 
       <div className="world-help">
         <span>W A S D</span> OU <span>↑ ↓ ← →</span> PARA SE MOVER
       </div>
+
+      {activePanel && (
+        <aside className="rpg-panel" aria-labelledby="rpg-panel-title" aria-modal="false" role="dialog">
+          <header className="rpg-panel__header">
+            <div>
+              <small>MENU DE JORNADA</small>
+              <h2 id="rpg-panel-title">{PANEL_TITLES[activePanel]}</h2>
+            </div>
+            <button aria-label="Fechar menu" onClick={() => setActivePanel(null)} type="button">×</button>
+          </header>
+          <div className="rpg-panel__body">
+            {activePanel === 'character' && (
+              <div className="rpg-character">
+                <div className="rpg-character__portrait">✦</div>
+                <div><strong>Viajante</strong><span>Aventureiro iniciante</span></div>
+                <dl>
+                  <div><dt>Nível</dt><dd>01</dd></div>
+                  <div><dt>Experiência</dt><dd>0 / 100</dd></div>
+                  <div><dt>Vida</dt><dd>100 / 100</dd></div>
+                  <div><dt>Energia</dt><dd>40 / 40</dd></div>
+                </dl>
+              </div>
+            )}
+            {activePanel === 'inventory' && (
+              <div className="rpg-empty-state"><span>◇</span><strong>Inventário vazio</strong><p>Os itens encontrados durante a jornada aparecerão aqui.</p></div>
+            )}
+            {activePanel === 'skills' && (
+              <div className="rpg-empty-state"><span>✧</span><strong>Habilidades ainda desconhecidas</strong><p>Continue explorando para descobrir os poderes deste mundo.</p></div>
+            )}
+            {activePanel === 'journal' && (
+              <article className="rpg-quest">
+                <span>MISSÃO ATUAL · EXPLORAÇÃO</span>
+                <h3>O Bosque do Limiar</h3>
+                <p>Explore a floresta e descubra quem guarda os caminhos antigos.</p>
+                <ul><li>Entre no bosque</li><li>Encontre o Guardião do Bosque</li></ul>
+              </article>
+            )}
+            {activePanel === 'settings' && (
+              <div className="rpg-settings">
+                <div><span><strong>Áudio do jogo</strong><small>Ativar sons e música quando disponíveis</small></span>
+                  <button aria-pressed={soundEnabled} className={soundEnabled ? 'is-on' : ''} onClick={() => setSoundEnabled((enabled) => !enabled)} type="button">{soundEnabled ? 'Ligado' : 'Desligado'}</button>
+                </div>
+                <p>As configurações serão ampliadas conforme novos recursos forem adicionados.</p>
+              </div>
+            )}
+          </div>
+          <footer className="rpg-panel__footer"><span>ESC</span> PARA FECHAR</footer>
+        </aside>
+      )}
+
+      {isPaused && (
+        <div className="rpg-pause-backdrop">
+          <section aria-labelledby="rpg-pause-title" aria-modal="true" className="rpg-pause" role="dialog">
+            <p>JORNADA EM PAUSA</p>
+            <h2 id="rpg-pause-title">Respire, viajante.</h2>
+            <span>{steps.toString().padStart(3, '0')} passos percorridos no Bosque do Limiar</span>
+            <button onClick={() => setIsPaused(false)} type="button">RETOMAR JORNADA</button>
+            <button className="rpg-pause__secondary" onClick={onReturn} type="button">VOLTAR AO MENU INICIAL</button>
+          </section>
+        </div>
+      )}
     </main>
   )
 }

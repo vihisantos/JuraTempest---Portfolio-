@@ -20,7 +20,7 @@ describe('Tempest opening experience', () => {
 
     expect(screen.getByLabelText(/área explorável do bosque do limiar/i)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /personagem do jogador/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /voltar ao menu/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /pausar jogo/i })).toBeInTheDocument()
   })
 
   it('moves the player with the keyboard', () => {
@@ -30,5 +30,54 @@ describe('Tempest opening experience', () => {
     fireEvent.keyDown(window, { key: 'ArrowUp' })
 
     expect(screen.getByText('001 PASSOS')).toBeInTheDocument()
+  })
+
+  it('opens and closes the character menu without leaving the world', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /iniciar jornada/i }))
+    fireEvent.click(screen.getByRole('button', { name: /personagem/i }))
+
+    expect(screen.getByRole('dialog', { name: /personagem/i })).toBeInTheDocument()
+    expect(screen.getByText('Aventureiro iniciante')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /fechar menu/i }))
+    expect(screen.queryByRole('dialog', { name: /personagem/i })).not.toBeInTheDocument()
+  })
+
+  it('locks movement while a menu is open and resumes after closing it', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /iniciar jornada/i }))
+    fireEvent.click(screen.getByRole('button', { name: /inventário/i }))
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByText('000 PASSOS')).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByText('001 PASSOS')).toBeInTheDocument()
+  })
+
+  it('pauses and resumes the world with Escape', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /iniciar jornada/i }))
+    fireEvent.keyDown(window, { key: 'Escape' })
+
+    expect(screen.getByRole('dialog', { name: /respire, viajante/i })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByText('000 passos percorridos no Bosque do Limiar')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /retomar jornada/i }))
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByText('001 PASSOS')).toBeInTheDocument()
+  })
+
+  it('toggles the audio setting from the settings menu', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /iniciar jornada/i }))
+    fireEvent.click(screen.getByRole('button', { name: /configurações/i }))
+
+    const audioToggle = screen.getByRole('button', { name: 'Ligado' })
+    expect(audioToggle).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(audioToggle)
+    expect(screen.getByRole('button', { name: 'Desligado' })).toHaveAttribute('aria-pressed', 'false')
   })
 })
