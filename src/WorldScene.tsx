@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import PhaserWorld from './PhaserWorld'
 import { findNearbyForestNpc, isForestNpcTile } from './game/forest-npcs'
+import { findNearbyForestInteractable, isForestInteractableTile } from './game/forest-interactables'
 import {
   advanceDialogue,
   getDialogueNode,
@@ -40,11 +41,13 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   const [steps, setSteps] = useState(0)
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null)
   const [questProgress, setQuestProgress] = useState(() => createQuestProgress(FOREST_EXPLORATION_QUEST))
+  const [markerDiscovered, setMarkerDiscovered] = useState(false)
   const [activePanel, setActivePanel] = useState<MenuPanel | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [isLoading, setIsLoading] = useState(true)
   const nearbyNpc = findNearbyForestNpc(player)
+  const nearbyInteractable = findNearbyForestInteractable(player)
   const activeDialogue = dialogue ? DIALOGUES[dialogue.dialogueId] : undefined
   const currentNode = activeDialogue && dialogue
     ? getDialogueNode(activeDialogue, dialogue.nodeId)
@@ -54,7 +57,17 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   const interact = useCallback(() => {
     const npc = findNearbyForestNpc(player)
     if (!npc) {
-      setMessage('Não há ninguém por perto para conversar.')
+      if (nearbyInteractable?.id === 'ancient-marker') {
+        if (markerDiscovered) {
+          setMessage('O marco antigo permanece em silêncio. Sua inscrição já foi registrada no diário.')
+          return
+        }
+        setMarkerDiscovered(true)
+        setQuestProgress((progress) => recordQuestEvent(FOREST_EXPLORATION_QUEST, progress, 'inspect-ancient-marker'))
+        setMessage('Você toca o marco. Runas antigas brilham por um instante e revelam um fragmento da história de Tempest.')
+        return
+      }
+      setMessage('Não há ninguém ou objeto de interesse por perto.')
       setDialogue(null)
       return
     }
@@ -68,13 +81,13 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
 
     setQuestProgress((progress) => recordQuestEvent(FOREST_EXPLORATION_QUEST, progress, 'talk-to-forest-guide'))
     setDialogue({ dialogueId: definition.id, nodeId: definition.startNodeId })
-  }, [player])
+  }, [markerDiscovered, nearbyInteractable, player])
 
   const move = useCallback((colDelta: number, rowDelta: number) => {
     if (isInputLocked) return
 
     const next = moveOnGrid(player, { col: colDelta, row: rowDelta })
-    if (!next || isForestNpcTile(next)) {
+    if (!next || isForestNpcTile(next) || isForestInteractableTile(next)) {
       setMessage('O caminho está bloqueado. Procure outra passagem.')
       return
     }
@@ -238,6 +251,11 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
         <div className="world-dialogue__content">
           <strong>{currentNode?.speaker ?? 'DIÁRIO DE VIAGEM'}</strong>
           <p>{currentNode?.text ?? message}</p>
+          {!dialogue && nearbyInteractable && !nearbyNpc && (
+            <button className="world-dialogue__action" onClick={interact} type="button">
+              {markerDiscovered ? 'OBSERVAR MARCO ANTIGO' : 'INSPECIONAR MARCO ANTIGO'} <span>[E]</span>
+            </button>
+          )}
           {!dialogue && nearbyNpc && (
             <button className="world-dialogue__action" onClick={interact} type="button">
               FALAR COM {nearbyNpc.name.toUpperCase()} <span>[E]</span>
