@@ -24,7 +24,7 @@ npm run typecheck # TypeScript type checking
 ## World map workflow
 The first explorable area is `src/game/maps/forest.json`, authored in Tiled with an isometric 64×32 grid. Its `Ground` tile layer drives Phaser rendering; its `Objects` layer stores tree collision and the ancient marker position.
 
-The map uses the adjacent `forest-tiles.png` atlas (with `forest-tiles.svg` as its editable vector source). Keep the tileset name, image filename, layer names, and object properties in sync when editing the map. See [the map authoring notes](docs/maps/README.md).
+The map uses the adjacent `forest-tiles.png` atlas (with `forest-tiles.svg` as its editable vector source). Keep the tileset name, image filename, layer names, and object properties in sync when editing the map. Small flowers, ferns, and stones are rendered as non-blocking environmental details from `src/game/forest-decoration.ts`; their positions stay separate from Tiled collision objects. See [the map authoring notes](docs/maps/README.md).
 
 ## Team
 | Role / Function | Assignment |
