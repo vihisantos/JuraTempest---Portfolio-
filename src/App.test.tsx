@@ -104,9 +104,8 @@ describe('quest journal progression', () => {
     expect(screen.getByText('Pergunte sobre o marco ao norte')).toBeInTheDocument()
 
     fireEvent.keyDown(window, { key: 'Escape' })
-    fireEvent.click(screen.getByRole('button', { name: /diário de missões/i }))
-    fireEvent.keyDown(window, { key: 'Escape' })
     fireEvent.click(screen.getByRole('button', { name: /o que há ao norte/i }))
+    fireEvent.click(screen.getByRole('button', { name: /diário de missões/i }))
 
     expect(screen.getByText('MISSÃO CONCLUÍDA')).toBeInTheDocument()
     expect(screen.getByText('Todas as etapas foram concluídas.')).toBeInTheDocument()
