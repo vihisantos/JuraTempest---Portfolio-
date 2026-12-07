@@ -105,9 +105,19 @@ describe('quest journal progression', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' })
     fireEvent.click(screen.getByRole('button', { name: /o que há ao norte/i }))
+    fireEvent.keyDown(window, { key: 'Enter' })
+    fireEvent.click(screen.getByRole('button', { name: /até mais/i }))
+    fireEvent.click(screen.getByRole('button', { name: /encerrar/i }))
+
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    for (let step = 0; step < 7; step += 1) {
+      fireEvent.keyDown(window, { key: 'ArrowUp' })
+    }
+    fireEvent.click(screen.getByRole('button', { name: /inspecionar marco antigo/i }))
     fireEvent.click(screen.getByRole('button', { name: /diário de missões/i }))
 
     expect(screen.getByText('MISSÃO CONCLUÍDA')).toBeInTheDocument()
+    expect(screen.getByText('Investigue o marco antigo')).toBeInTheDocument()
     expect(screen.getByText('Todas as etapas foram concluídas.')).toBeInTheDocument()
   })
 })

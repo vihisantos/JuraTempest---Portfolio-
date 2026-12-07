@@ -6,19 +6,20 @@ describe('quest runtime', () => {
   it('starts every objective at zero', () => {
     expect(createQuestProgress(FOREST_EXPLORATION_QUEST)).toEqual({
       status: 'active',
-      objectives: { 'meet-the-guide': 0, 'learn-about-landmark': 0 },
+      objectives: { 'meet-the-guide': 0, 'learn-about-landmark': 0, 'inspect-ancient-marker': 0 },
     })
   })
 
   it('updates only the objective associated with an event', () => {
     const progress = recordQuestEvent(FOREST_EXPLORATION_QUEST, createQuestProgress(FOREST_EXPLORATION_QUEST), 'talk-to-forest-guide')
     expect(progress.status).toBe('active')
-    expect(progress.objectives).toEqual({ 'meet-the-guide': 1, 'learn-about-landmark': 0 })
+    expect(progress.objectives).toEqual({ 'meet-the-guide': 1, 'learn-about-landmark': 0, 'inspect-ancient-marker': 0 })
   })
 
   it('completes when every objective is fulfilled', () => {
     const metGuide = recordQuestEvent(FOREST_EXPLORATION_QUEST, createQuestProgress(FOREST_EXPLORATION_QUEST), 'talk-to-forest-guide')
-    const completed = recordQuestEvent(FOREST_EXPLORATION_QUEST, metGuide, 'ask-about-landmark')
+    const learnedLandmark = recordQuestEvent(FOREST_EXPLORATION_QUEST, metGuide, 'ask-about-landmark')
+    const completed = recordQuestEvent(FOREST_EXPLORATION_QUEST, learnedLandmark, 'inspect-ancient-marker')
     expect(completed.status).toBe('completed')
     expect(completed.objectives['learn-about-landmark']).toBe(1)
   })
