@@ -1,10 +1,15 @@
 import { useState } from 'react'
+import WorldScene from './WorldScene'
 
 function App() {
   const [hasEnteredWorld, setHasEnteredWorld] = useState(false)
 
+  if (hasEnteredWorld) {
+    return <WorldScene onReturn={() => setHasEnteredWorld(false)} />
+  }
+
   return (
-    <main className={`experience ${hasEnteredWorld ? 'experience--entered' : ''}`}>
+    <main className="experience">
       <div className="sky" aria-hidden="true">
         <div className="stars" />
         <div className="moon" />
@@ -25,45 +30,27 @@ function App() {
         <span className="topbar__edition">AN ISOMETRIC PORTFOLIO RPG</span>
       </header>
 
-      {!hasEnteredWorld ? (
-        <section className="title-screen" id="home" aria-labelledby="game-title">
-          <p className="eyebrow">UMA JORNADA ALÉM DO COMUM</p>
-          <h1 id="game-title">
-            <span className="title-screen__name">TEMPEST</span>
-            <span className="title-screen__subtitle">ANOTHER WORLD</span>
-          </h1>
-          <p className="title-screen__description">
-            Um mundo, muitas histórias e uma jornada feita de criatividade,
-            tecnologia e descobertas.
-          </p>
-          <button
-            className="start-button"
-            onClick={() => setHasEnteredWorld(true)}
-            type="button"
-          >
-            <span className="start-button__icon" aria-hidden="true">▶</span>
-            INICIAR JORNADA
-          </button>
-          <p className="title-screen__hint">APERTE PARA EXPLORAR</p>
-          <div className="title-screen__scroll" aria-hidden="true">⌄</div>
-        </section>
-      ) : (
-        <section className="arrival-screen" aria-live="polite">
-          <p className="eyebrow">VOCÊ ATRAVESSOU O PORTAL</p>
-          <h2>A jornada começa aqui.</h2>
-          <p>
-            Estamos preparando este mundo. Em breve, você poderá explorar
-            projetos, habilidades e experiências como parte desta aventura.
-          </p>
-          <button
-            className="start-button start-button--secondary"
-            onClick={() => setHasEnteredWorld(false)}
-            type="button"
-          >
-            VOLTAR AO INÍCIO
-          </button>
-        </section>
-      )}
+      <section className="title-screen" id="home" aria-labelledby="game-title">
+        <p className="eyebrow">UMA JORNADA ALÉM DO COMUM</p>
+        <h1 id="game-title">
+          <span className="title-screen__name">TEMPEST</span>
+          <span className="title-screen__subtitle">ANOTHER WORLD</span>
+        </h1>
+        <p className="title-screen__description">
+          Um mundo, muitas histórias e uma jornada feita de criatividade,
+          tecnologia e descobertas.
+        </p>
+        <button
+          className="start-button"
+          onClick={() => setHasEnteredWorld(true)}
+          type="button"
+        >
+          <span className="start-button__icon" aria-hidden="true">▶</span>
+          INICIAR JORNADA
+        </button>
+        <p className="title-screen__hint">APERTE PARA EXPLORAR</p>
+        <div className="title-screen__scroll" aria-hidden="true">⌄</div>
+      </section>
 
       <footer className="footer">
         <span>© {new Date().getFullYear()} JURATEMPEST</span>
