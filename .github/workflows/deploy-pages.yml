@@ -28,12 +28,41 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build site
-        run: npm run build
-        env:
-          GITHUB_PAGES: 'true'
-      - name: Verify Pages artifact entrypoint
+        run: npm run build -- --base=/JuraTempest---Portfolio-/
+      - name: Verify Pages artifact
         run: |
-          node --input-type=module -e "import { readFileSync } from 'node:fs'; const html = readFileSync('dist/index.html', 'utf8'); if (html.includes('src/main.tsx')) throw new Error('Unbundled Vite entrypoint found in dist/index.html'); if (!html.includes('/JuraTempest---Portfolio-/assets/')) throw new Error('GitHub Pages base path is missing from built assets'); console.log('GitHub Pages artifact contains bundled, base-prefixed assets.');"
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from 'node:fs'
+          import { join } from 'node:path'
+
+          const base = '/JuraTempest---Portfolio-/'
+          const html = readFileSync('dist/index.html', 'utf8')
+
+          if (html.includes('src/main.tsx')) {
+            throw new Error('Unbundled Vite entrypoint found in dist/index.html')
+          }
+
+          const scripts = [...html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+\.js)"[^>]*>/g)]
+          if (scripts.length === 0) {
+            throw new Error('No compiled JavaScript module found in dist/index.html')
+          }
+
+          for (const [, assetUrl] of scripts) {
+            if (!assetUrl.startsWith(base + 'assets/')) {
+              throw new Error(`JavaScript asset has an unexpected URL: ${assetUrl}`)
+            }
+            const assetPath = join('dist', assetUrl.slice(1))
+            if (!existsSync(assetPath)) {
+              throw new Error(`Referenced JavaScript asset is missing: ${assetPath}`)
+            }
+          }
+
+          if (!existsSync('dist/.nojekyll')) {
+            throw new Error('The .nojekyll marker is missing from the Pages artifact')
+          }
+
+          console.log('GitHub Pages artifact contains the compiled app and all referenced entry assets.')
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
