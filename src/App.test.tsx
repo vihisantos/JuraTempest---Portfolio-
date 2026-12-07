@@ -109,7 +109,8 @@ describe('quest journal progression', () => {
     fireEvent.click(screen.getByRole('button', { name: /até mais/i }))
     fireEvent.click(screen.getByRole('button', { name: /encerrar/i }))
 
-    for (let step = 0; step < 6; step += 1) {
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    for (let step = 0; step < 7; step += 1) {
       fireEvent.keyDown(window, { key: 'ArrowUp' })
     }
     fireEvent.click(screen.getByRole('button', { name: /inspecionar marco antigo/i }))
