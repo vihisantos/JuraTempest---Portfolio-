@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { vi } from 'vitest'
+
+vi.mock('./PhaserWorld', () => ({ default: () => null }))
 import App from './App'
 
 describe('Tempest opening experience', () => {

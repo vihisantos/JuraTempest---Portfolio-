@@ -1,11 +1,11 @@
 # JuraTempest — Worktree Development
 
-> **Status:** Phase 0 — React/Vite/TypeScript foundation implemented; Phaser integration and Tauri shell pending
+> **Status:** Phase 1 — React/Vite/TypeScript foundation and Phaser 4 isometric runtime prototype implemented; Tiled-authored maps and Tauri shell remain future work
 
 ## Stack
 - **UI:** React + TypeScript
 - **Build:** Vite
-- **Game Runtime:** Phaser (pending evaluation)
+- **Game Runtime:** Phaser 4.2.1
 - **Desktop:** Tauri 2 (future)
 - **Testing:** Vitest, Playwright (future)
 
