@@ -89,3 +89,25 @@ describe('Tempest opening experience', () => {
     expect(screen.getByRole('button', { name: 'Desligado' })).toHaveAttribute('aria-pressed', 'false')
   })
 })
+
+
+describe('quest journal progression', () => {
+  it('tracks the forest guide conversation and completes the first quest', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /iniciar jornada/i }))
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    fireEvent.click(screen.getByRole('button', { name: /falar com guardião do bosque/i }))
+    fireEvent.click(screen.getByRole('button', { name: /diário de missões/i }))
+
+    expect(screen.getByText('Converse com o Guardião do Bosque')).toBeInTheDocument()
+    expect(screen.getByText('1 / 1')).toBeInTheDocument()
+    expect(screen.getByText('Pergunte sobre o marco ao norte')).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: /o que há ao norte/i }))
+    fireEvent.click(screen.getByRole('button', { name: /diário de missões/i }))
+
+    expect(screen.getByText('MISSÃO CONCLUÍDA')).toBeInTheDocument()
+    expect(screen.getByText('Todas as etapas foram concluídas.')).toBeInTheDocument()
+  })
+})
