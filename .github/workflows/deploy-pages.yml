@@ -42,7 +42,7 @@ jobs:
             throw new Error('Unbundled Vite entrypoint found in dist/index.html')
           }
 
-          const scripts = [...html.matchAll(/<script\\b[^>]*type="module"[^>]*src="([^"]+\\.js)"[^>]*>/g)]
+          const scripts = [...html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+\.js)"[^>]*>/g)]
           if (scripts.length === 0) {
             throw new Error('No compiled JavaScript module found in dist/index.html')
           }
