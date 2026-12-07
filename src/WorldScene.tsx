@@ -1,44 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import PhaserWorld from './PhaserWorld'
+import {
+  START_POSITION,
+  moveOnGrid,
+  type GridPosition,
+} from './game/world-grid'
 import './world-scene.css'
 
-type Position = { col: number; row: number }
-type TileKind = 'grass' | 'path' | 'stone'
-
-const GRID_SIZE = 13
-const START: Position = { col: 6, row: 9 }
-const BLOCKED = new Set([
-  '2,2', '3,2', '9,2', '10,2',
-  '1,4', '2,4', '10,4', '11,4',
-  '3,6', '9,6', '2,8', '10,8',
-  '4,10', '8,10',
-])
-const TREES = new Set([
-  '2,2', '3,2', '9,2', '10,2',
-  '1,4', '2,4', '10,4', '11,4',
-  '3,6', '9,6', '2,8', '10,8',
-  '4,10', '8,10',
-])
-const STONES = new Set(['6,2', '6,3', '6,4', '6,5', '6,6', '6,7', '6,8'])
-const keyOf = ({ col, row }: Position) => `${col},${row}`
-
-function tileKind(col: number, row: number): TileKind {
-  if (STONES.has(keyOf({ col, row }))) return 'stone'
-  if (col === 6 || row === 9 || (col >= 5 && col <= 7 && row >= 8)) return 'path'
-  return 'grass'
-}
-
 function WorldScene({ onReturn }: { onReturn: () => void }) {
-  const [player, setPlayer] = useState<Position>(START)
+  const [player, setPlayer] = useState<GridPosition>(START_POSITION)
   const [message, setMessage] = useState('Explore o bosque. Há algo antigo esperando ao norte.')
   const [steps, setSteps] = useState(0)
 
   const move = useCallback((colDelta: number, rowDelta: number) => {
-    const next = { col: player.col + colDelta, row: player.row + rowDelta }
-    if (
-      next.col < 0 || next.row < 0 ||
-      next.col >= GRID_SIZE || next.row >= GRID_SIZE ||
-      BLOCKED.has(keyOf(next))
-    ) {
+    const next = moveOnGrid(player, { col: colDelta, row: rowDelta })
+
+    if (!next) {
       setMessage('O caminho está bloqueado. Procure outra passagem.')
       return
     }
@@ -48,26 +25,27 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
     setMessage(
       next.col === 6 && next.row <= 3
         ? 'As pedras antigas vibram sob seus pés...'
-        : 'O Bosque do Limiar se estende diante de você.'
+        : 'O Bosque do Limiar se estende diante de você.',
     )
   }, [player])
 
   useEffect(() => {
+    const directions: Record<string, [number, number]> = {
+      ArrowUp: [0, -1],
+      w: [0, -1],
+      W: [0, -1],
+      ArrowDown: [0, 1],
+      s: [0, 1],
+      S: [0, 1],
+      ArrowLeft: [-1, 0],
+      a: [-1, 0],
+      A: [-1, 0],
+      ArrowRight: [1, 0],
+      d: [1, 0],
+      D: [1, 0],
+    }
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      const directions: Record<string, [number, number]> = {
-        ArrowUp: [0, -1],
-        w: [0, -1],
-        W: [0, -1],
-        ArrowDown: [0, 1],
-        s: [0, 1],
-        S: [0, 1],
-        ArrowLeft: [-1, 0],
-        a: [-1, 0],
-        A: [-1, 0],
-        ArrowRight: [1, 0],
-        d: [1, 0],
-        D: [1, 0],
-      }
       const direction = directions[event.key]
       if (!direction) return
       event.preventDefault()
@@ -77,26 +55,6 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [move])
-
-  const tiles = useMemo(
-    () =>
-      Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => ({
-        col: index % GRID_SIZE,
-        row: Math.floor(index / GRID_SIZE),
-      })).sort((a, b) => a.col + a.row - (b.col + b.row)),
-    [],
-  )
-
-  const playerX = (player.col - player.row) * 42
-  const playerY = (player.col + player.row - 12) * 22
-
-  const tryMoveTo = (target: Position) => {
-    const colDelta = target.col - player.col
-    const rowDelta = target.row - player.row
-    if (Math.abs(colDelta) + Math.abs(rowDelta) === 1) {
-      move(colDelta, rowDelta)
-    }
-  }
 
   return (
     <main className="world-scene">
@@ -119,68 +77,10 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
       </header>
 
       <section className="world-viewport" aria-label="Área explorável do Bosque do Limiar">
-        <div
-          className="world-plane"
-          style={{
-            transform: `translate(calc(-50% - ${playerX}px), calc(-50% - ${playerY}px))`,
-          }}
-        >
-          {tiles.map(({ col, row }) => {
-            const position = { col, row }
-            const blocked = BLOCKED.has(keyOf(position))
-            const x = (col - row) * 42
-            const y = (col + row - 12) * 22
-            return (
-              <button
-                aria-label={`Terreno ${col + 1}, ${row + 1}`}
-                className={`world-tile world-tile--${tileKind(col, row)}${blocked ? ' world-tile--blocked' : ''}`}
-                key={keyOf(position)}
-                onClick={() => tryMoveTo(position)}
-                style={{ left: x - 42, top: y - 23 }}
-                tabIndex={-1}
-                type="button"
-              />
-            )
-          })}
-
-          {Array.from(TREES).map((key) => {
-            const [col, row] = key.split(',').map(Number)
-            return (
-              <span
-                aria-hidden="true"
-                className="world-tree"
-                key={key}
-                style={{
-                  left: (col - row) * 42 - 18,
-                  top: (col + row - 12) * 22 - 63,
-                }}
-              >
-                <span />
-              </span>
-            )
-          })}
-
-          <div
-            aria-label="Personagem do jogador"
-            className="hero-sprite"
-            role="img"
-            style={{ left: playerX - 14, top: playerY - 39 }}
-          >
-            <span className="hero-sprite__shadow" />
-            <span className="hero-sprite__cape" />
-            <span className="hero-sprite__body" />
-            <span className="hero-sprite__head" />
-            <span className="hero-sprite__hair" />
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="ancient-marker"
-            style={{ left: (6 - 6) * 42 - 17, top: (6 + 1 - 12) * 22 - 39 }}
-          >
-            <span />
-          </div>
-        </div>
+        <PhaserWorld position={player} />
+        <span className="sr-only" role="img" aria-label="Personagem do jogador">
+          Personagem do jogador no bosque
+        </span>
       </section>
 
       <aside className="world-dialogue" aria-live="polite">
