@@ -31,6 +31,9 @@ jobs:
         run: npm run build
         env:
           GITHUB_PAGES: 'true'
+      - name: Verify Pages artifact entrypoint
+        run: |
+          node --input-type=module -e "import { readFileSync } from 'node:fs'; const html = readFileSync('dist/index.html', 'utf8'); if (html.includes('src/main.tsx')) throw new Error('Unbundled Vite entrypoint found in dist/index.html'); if (!html.includes('/JuraTempest---Portfolio-/assets/')) throw new Error('GitHub Pages base path is missing from built assets'); console.log('GitHub Pages artifact contains bundled, base-prefixed assets.');"
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
