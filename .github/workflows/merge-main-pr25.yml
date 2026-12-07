@@ -15,17 +15,18 @@ jobs:
         with:
           ref: feat/tempest-opening-screen
           fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Merge latest main into PR branch
+      - name: Merge latest main and resolve dependency files from main
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
           git fetch origin main
-          git merge --no-edit origin/main
+          git merge --no-edit --no-commit origin/main || true
+          git checkout origin/main -- package.json package-lock.json eslint.config.js .github/workflows/ci.yml
+          if [ -f scripts/lint.mjs ]; then git rm scripts/lint.mjs; fi
+          git add -A
+          git commit -m "chore: sync PR 25 with current main and dependencies"
           git rm .github/workflows/merge-main-pr25.yml
           git commit -m "chore: remove temporary branch sync workflow"
           git push origin HEAD:feat/tempest-opening-screen
