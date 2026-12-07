@@ -10,12 +10,22 @@ describe('Tempest opening experience', () => {
     expect(screen.getByRole('button', { name: /iniciar jornada/i })).toBeInTheDocument()
   })
 
-  it('enters the world when the visitor starts the journey', () => {
+  it('opens the isometric world when the visitor starts the journey', () => {
     render(<App />)
 
     fireEvent.click(screen.getByRole('button', { name: /iniciar jornada/i }))
 
-    expect(screen.getByRole('heading', { name: /a jornada começa aqui/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /voltar ao início/i })).toBeInTheDocument()
+    expect(screen.getByLabelText(/área explorável do bosque do limiar/i)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /personagem do jogador/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /voltar ao menu/i })).toBeInTheDocument()
+  })
+
+  it('moves the player with the keyboard', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /iniciar jornada/i }))
+
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+
+    expect(screen.getByText('001 PASSOS')).toBeInTheDocument()
   })
 })

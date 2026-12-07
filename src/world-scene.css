@@ -1,0 +1,408 @@
+.world-scene {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  overflow: hidden;
+  flex-direction: column;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgb(67 103 91 / 25%), transparent 42%),
+    linear-gradient(180deg, #10192a 0%, #1b2a36 45%, #263a37 100%);
+  color: #f4eddf;
+}
+
+.world-scene__stars {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.42;
+  background-image:
+    radial-gradient(1px 1px at 12% 16%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 25% 31%, #e8c98b 99%, transparent),
+    radial-gradient(2px 2px at 74% 13%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 88% 28%, #fff 99%, transparent);
+  background-size: 370px 260px;
+}
+
+.world-hud {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px clamp(18px, 4vw, 58px);
+  border-bottom: 1px solid rgb(232 201 139 / 15%);
+  background: linear-gradient(180deg, rgb(7 13 25 / 84%), rgb(7 13 25 / 35%));
+}
+
+.world-hud__identity,
+.world-hud__status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.world-hud__crest {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgb(232 201 139 / 55%);
+  color: #e8c98b;
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+}
+
+.world-hud__identity strong,
+.world-hud__identity small {
+  display: block;
+}
+
+.world-hud__identity strong {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+
+.world-hud__identity small,
+.world-hud__status,
+.world-hud__back,
+.world-help {
+  color: rgb(244 237 223 / 54%);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+}
+
+.world-hud__identity small {
+  margin-top: 5px;
+  font-size: 7px;
+}
+
+.world-hud__status {
+  gap: 20px;
+}
+
+.world-hud__level {
+  color: #e8c98b;
+}
+
+.world-hud__back {
+  padding: 10px 13px;
+  border: 1px solid rgb(232 201 139 / 35%);
+  background: rgb(7 13 25 / 30%);
+  color: #e8c98b;
+  cursor: pointer;
+}
+
+.world-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  overflow: hidden;
+  perspective: 900px;
+  background:
+    radial-gradient(ellipse at 50% 53%, rgb(127 150 104 / 12%), transparent 48%),
+    linear-gradient(180deg, transparent 0%, rgb(7 15 22 / 20%) 100%);
+}
+
+.world-plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transition: transform 180ms ease-out;
+  will-change: transform;
+}
+
+.world-tile {
+  position: absolute;
+  width: 84px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgb(12 29 27 / 40%);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+.world-tile:hover {
+  filter: brightness(1.25);
+}
+
+.world-tile--grass {
+  background: linear-gradient(145deg, #63865f 0%, #496e53 55%, #3d604c 100%);
+}
+
+.world-tile--path {
+  background: linear-gradient(145deg, #a18a65 0%, #897653 55%, #77674d 100%);
+}
+
+.world-tile--stone {
+  background: linear-gradient(145deg, #8b958c 0%, #64766f 55%, #50645e 100%);
+}
+
+.world-tile--blocked {
+  cursor: default;
+  filter: brightness(0.9);
+}
+
+.world-tree {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: 36px;
+  height: 70px;
+  pointer-events: none;
+}
+
+.world-tree::before {
+  position: absolute;
+  bottom: 2px;
+  left: 14px;
+  width: 9px;
+  height: 24px;
+  background: #594a3d;
+  content: '';
+}
+
+.world-tree::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 48px;
+  background: linear-gradient(145deg, #6e9669, #315b4c 75%);
+  clip-path: polygon(50% 0, 100% 82%, 76% 75%, 88% 100%, 12% 100%, 24% 75%, 0 82%);
+  content: '';
+  filter: drop-shadow(3px 5px 0 rgb(9 26 25 / 35%));
+}
+
+.world-tree span {
+  position: absolute;
+  top: 13px;
+  left: 8px;
+  z-index: 1;
+  width: 20px;
+  height: 27px;
+  background: #83a875;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: 0.55;
+}
+
+.hero-sprite {
+  position: absolute;
+  z-index: 4;
+  width: 28px;
+  height: 43px;
+  pointer-events: none;
+  image-rendering: pixelated;
+  transition: left 150ms ease-out, top 150ms ease-out;
+}
+
+.hero-sprite__shadow {
+  position: absolute;
+  bottom: 0;
+  left: 1px;
+  width: 28px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(9 17 22 / 45%);
+  filter: blur(2px);
+}
+
+.hero-sprite__cape {
+  position: absolute;
+  bottom: 8px;
+  left: 5px;
+  width: 19px;
+  height: 23px;
+  background: #8d3e48;
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+}
+
+.hero-sprite__body {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  width: 13px;
+  height: 20px;
+  border: 2px solid #d5b77e;
+  background: #334d5a;
+}
+
+.hero-sprite__head {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #342e31;
+  border-radius: 4px;
+  background: #e2b68d;
+}
+
+.hero-sprite__hair {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 17px;
+  height: 8px;
+  border-radius: 5px 5px 1px 1px;
+  background: #493d43;
+}
+
+.ancient-marker {
+  position: absolute;
+  z-index: 2;
+  width: 34px;
+  height: 42px;
+  border: 2px solid #d9c28e;
+  background: linear-gradient(135deg, rgb(232 201 139 / 30%), rgb(81 112 104 / 45%));
+  clip-path: polygon(50% 0, 100% 25%, 85% 100%, 15% 100%, 0 25%);
+  box-shadow: 0 0 24px rgb(232 201 139 / 35%);
+}
+
+.ancient-marker span {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5e5b8;
+  box-shadow: 0 0 14px 5px rgb(245 229 184 / 65%);
+}
+
+.world-dialogue {
+  position: absolute;
+  z-index: 5;
+  bottom: 28px;
+  left: clamp(18px, 4vw, 58px);
+  display: flex;
+  max-width: min(440px, calc(100% - 36px));
+  align-items: center;
+  gap: 13px;
+  padding: 14px 18px;
+  border: 1px solid rgb(232 201 139 / 25%);
+  background: rgb(8 15 26 / 82%);
+  box-shadow: 0 10px 35px rgb(0 0 0 / 18%);
+  backdrop-filter: blur(10px);
+}
+
+.world-dialogue__portrait {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(232 201 139 / 55%);
+  color: #e8c98b;
+}
+
+.world-dialogue strong {
+  color: #e8c98b;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
+.world-dialogue p {
+  margin: 5px 0 0;
+  color: rgb(244 237 223 / 78%);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.world-controls {
+  position: absolute;
+  z-index: 6;
+  right: 22px;
+  bottom: 26px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.world-controls div {
+  display: flex;
+  gap: 5px;
+}
+
+.world-controls button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(232 201 139 / 45%);
+  background: rgb(8 15 26 / 78%);
+  color: #f2dfbd;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.world-help {
+  position: absolute;
+  right: clamp(18px, 4vw, 58px);
+  bottom: 34px;
+  color: rgb(244 237 223 / 42%);
+  font-size: 7px;
+}
+
+.world-help span {
+  color: #e8c98b;
+}
+
+@media (max-width: 700px) {
+  .world-hud {
+    min-height: 72px;
+    padding: 14px 16px;
+  }
+
+  .world-hud__status {
+    display: none;
+  }
+
+  .world-viewport {
+    min-height: 500px;
+  }
+
+  .world-plane {
+    transform-origin: center;
+  }
+
+  .world-dialogue {
+    right: 18px;
+    bottom: 105px;
+    left: 18px;
+    max-width: none;
+    padding: 11px 13px;
+  }
+
+  .world-dialogue p {
+    font-size: 10px;
+  }
+
+  .world-controls {
+    display: flex;
+    right: 18px;
+    bottom: 18px;
+  }
+
+  .world-help {
+    right: auto;
+    bottom: 38px;
+    left: 18px;
+    max-width: 115px;
+    line-height: 1.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-plane,
+  .hero-sprite {
+    transition: none;
+  }
+}
