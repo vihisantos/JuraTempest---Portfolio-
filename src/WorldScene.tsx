@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import PhaserWorld from './PhaserWorld'
+import { findNearbyForestNpc, isForestNpcTile } from './game/forest-npcs'
 import {
   START_POSITION,
   moveOnGrid,
@@ -11,11 +12,24 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   const [player, setPlayer] = useState<GridPosition>(START_POSITION)
   const [message, setMessage] = useState('Explore o bosque. Há algo antigo esperando ao norte.')
   const [steps, setSteps] = useState(0)
+  const [dialogueIndex, setDialogueIndex] = useState(0)
+  const nearbyNpc = findNearbyForestNpc(player)
+
+  const interact = useCallback(() => {
+    const npc = findNearbyForestNpc(player)
+    if (!npc) {
+      setMessage('Não há ninguém por perto para conversar.')
+      return
+    }
+
+    setMessage(npc.dialogues[dialogueIndex % npc.dialogues.length])
+    setDialogueIndex((index) => index + 1)
+  }, [dialogueIndex, player])
 
   const move = useCallback((colDelta: number, rowDelta: number) => {
     const next = moveOnGrid(player, { col: colDelta, row: rowDelta })
 
-    if (!next) {
+    if (!next || isForestNpcTile(next)) {
       setMessage('O caminho está bloqueado. Procure outra passagem.')
       return
     }
@@ -46,6 +60,11 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === 'e') {
+        event.preventDefault()
+        interact()
+        return
+      }
       const direction = directions[event.key]
       if (!direction) return
       event.preventDefault()
@@ -54,7 +73,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [move])
+  }, [interact, move])
 
   return (
     <main className="world-scene">
