@@ -2,6 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import PhaserWorld from './PhaserWorld'
 import { findNearbyForestNpc, isForestNpcTile } from './game/forest-npcs'
 import {
+  advanceDialogue,
+  getDialogueNode,
+  type DialogueSession,
+} from './game/dialogue-runtime'
+import { DIALOGUES } from './game/dialogues'
+import {
   START_POSITION,
   moveOnGrid,
   type GridPosition,
@@ -12,23 +18,35 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   const [player, setPlayer] = useState<GridPosition>(START_POSITION)
   const [message, setMessage] = useState('Explore o bosque. Há algo antigo esperando ao norte.')
   const [steps, setSteps] = useState(0)
-  const [dialogueIndex, setDialogueIndex] = useState(0)
+  const [dialogue, setDialogue] = useState<DialogueSession | null>(null)
   const nearbyNpc = findNearbyForestNpc(player)
+  const activeDialogue = dialogue ? DIALOGUES[dialogue.dialogueId] : undefined
+  const currentNode = activeDialogue && dialogue
+    ? getDialogueNode(activeDialogue, dialogue.nodeId)
+    : undefined
 
   const interact = useCallback(() => {
     const npc = findNearbyForestNpc(player)
     if (!npc) {
       setMessage('Não há ninguém por perto para conversar.')
+      setDialogue(null)
       return
     }
 
-    setMessage(npc.dialogues[dialogueIndex % npc.dialogues.length])
-    setDialogueIndex((index) => index + 1)
-  }, [dialogueIndex, player])
+    const definition = DIALOGUES[npc.dialogueId]
+    if (!definition) {
+      setMessage('Esta conversa ainda não está disponível.')
+      setDialogue(null)
+      return
+    }
+
+    setDialogue({ dialogueId: definition.id, nodeId: definition.startNodeId })
+  }, [player])
 
   const move = useCallback((colDelta: number, rowDelta: number) => {
-    const next = moveOnGrid(player, { col: colDelta, row: rowDelta })
+    if (dialogue) return
 
+    const next = moveOnGrid(player, { col: colDelta, row: rowDelta })
     if (!next || isForestNpcTile(next)) {
       setMessage('O caminho está bloqueado. Procure outra passagem.')
       return
@@ -41,39 +59,50 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
         ? 'As pedras antigas vibram sob seus pés...'
         : 'O Bosque do Limiar se estende diante de você.',
     )
-  }, [player])
+  }, [dialogue, player])
+
+  const continueDialogue = useCallback((choiceId?: string) => {
+    if (!dialogue || !activeDialogue || !currentNode) return
+    const nextNode = advanceDialogue(activeDialogue, currentNode.id, choiceId)
+    if (!nextNode) {
+      setDialogue(null)
+      setMessage('A conversa terminou. O bosque aguarda seus próximos passos.')
+      return
+    }
+
+    setDialogue({ ...dialogue, nodeId: nextNode.id })
+  }, [activeDialogue, currentNode, dialogue])
 
   useEffect(() => {
     const directions: Record<string, [number, number]> = {
-      ArrowUp: [0, -1],
-      w: [0, -1],
-      W: [0, -1],
-      ArrowDown: [0, 1],
-      s: [0, 1],
-      S: [0, 1],
-      ArrowLeft: [-1, 0],
-      a: [-1, 0],
-      A: [-1, 0],
-      ArrowRight: [1, 0],
-      d: [1, 0],
-      D: [1, 0],
+      ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
+      ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
+      ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
+      ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === 'e') {
+      if (event.key.toLowerCase() === 'e' && !dialogue) {
         event.preventDefault()
         interact()
         return
       }
+      if ((event.key === 'Enter' || event.key.toLowerCase() === 'e') && dialogue && currentNode) {
+        if (currentNode.nextNodeId || !currentNode.choices?.length) {
+          event.preventDefault()
+          continueDialogue()
+        }
+        return
+      }
       const direction = directions[event.key]
-      if (!direction) return
+      if (!direction || dialogue) return
       event.preventDefault()
       move(direction[0], direction[1])
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [interact, move])
+  }, [continueDialogue, currentNode, dialogue, interact, move])
 
   return (
     <main className="world-scene">
@@ -102,14 +131,28 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
         </span>
       </section>
 
-      <aside className="world-dialogue" aria-live="polite">
+      <aside className="world-dialogue" aria-live="polite" aria-atomic="true">
         <span className="world-dialogue__portrait">✦</span>
-        <div>
-          <strong>DIÁRIO DE VIAGEM</strong>
-          <p>{message}</p>
-          {nearbyNpc && (
+        <div className="world-dialogue__content">
+          <strong>{currentNode?.speaker ?? 'DIÁRIO DE VIAGEM'}</strong>
+          <p>{currentNode?.text ?? message}</p>
+          {!dialogue && nearbyNpc && (
             <button className="world-dialogue__action" onClick={interact} type="button">
               FALAR COM {nearbyNpc.name.toUpperCase()} <span>[E]</span>
+            </button>
+          )}
+          {dialogue && currentNode?.choices && (
+            <div className="world-dialogue__choices" aria-label="Escolhas de diálogo">
+              {currentNode.choices.map((choice) => (
+                <button key={choice.id} onClick={() => continueDialogue(choice.id)} type="button">
+                  {choice.text}
+                </button>
+              ))}
+            </div>
+          )}
+          {dialogue && !currentNode?.choices && (
+            <button className="world-dialogue__action" onClick={() => continueDialogue()} type="button">
+              {currentNode?.nextNodeId ? 'CONTINUAR' : 'ENCERRAR'} <span>[E]</span>
             </button>
           )}
         </div>

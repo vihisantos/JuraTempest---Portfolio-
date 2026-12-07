@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { FOREST_DECORATIONS } from './forest-decoration'
+import { FOREST_NPCS } from './forest-npcs'
 import {
   ANCIENT_MARKER_POSITION,
   BLOCKED_TILES,
@@ -48,6 +49,7 @@ export class IsometricWorldScene extends Phaser.Scene {
     ground.setDepth(0)
     this.drawTrees()
     this.drawForestDetails()
+    this.drawForestNpcs()
     this.drawAncientMarker()
     this.createPlayer()
 
@@ -101,6 +103,37 @@ export class IsometricWorldScene extends Phaser.Scene {
 
       detail.setPosition(x, y - 2)
       detail.setDepth(y + 2)
+    })
+  }
+
+  private drawForestNpcs(): void {
+    FOREST_NPCS.forEach((npc) => {
+      const { x, y } = toIsometricPosition(npc.position, ORIGIN, TILE_WIDTH, TILE_HEIGHT)
+      const character = this.add.graphics()
+      character.fillStyle(0x0b1717, 0.38)
+      character.fillEllipse(0, 0, 28, 9)
+      character.fillStyle(0x344e46, 1)
+      character.fillTriangle(-12, -19, 12, -19, 0, 5)
+      character.fillStyle(0x9b7955, 1)
+      character.fillRect(-8, -34, 16, 20)
+      character.lineStyle(2, 0xd9c28e, 1)
+      character.strokeRect(-8, -34, 16, 20)
+      character.fillStyle(0xd9b98c, 1)
+      character.fillCircle(0, -42, 8)
+      character.fillStyle(0x4b5147, 1)
+      character.fillEllipse(0, -48, 19, 9)
+      character.fillStyle(0xe8c98b, 1)
+      character.fillTriangle(0, -61, -4, -54, 4, -54)
+      character.setPosition(x, y - 4)
+      character.setDepth(y + 3)
+
+      this.add.text(x, y - 70, npc.name, {
+        color: '#f2dfbd',
+        fontFamily: 'Georgia, serif',
+        fontSize: '11px',
+        stroke: '#101923',
+        strokeThickness: 3,
+      }).setOrigin(0.5).setDepth(y + 4)
     })
   }
 

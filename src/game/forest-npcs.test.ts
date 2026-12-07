@@ -8,6 +8,7 @@ describe('forest NPCs', () => {
       expect(isWalkable(npc.position)).toBe(true)
       expect(isForestNpcTile(npc.position)).toBe(true)
       expect(BLOCKED_TILES).not.toContainEqual(npc.position)
+      expect(npc.dialogueId).toBeTruthy()
     }
   })
 
