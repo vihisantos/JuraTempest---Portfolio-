@@ -5,6 +5,7 @@ on:
     branches: [chore/github-pages-preview]
     paths:
       - eslint.config.js
+      - package.json
       - .github/workflows/repair-eslint.yml
 
 permissions:
