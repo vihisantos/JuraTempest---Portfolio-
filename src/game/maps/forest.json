@@ -1,0 +1,758 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "width": 13,
+  "height": 13,
+  "tilewidth": 64,
+  "tileheight": 32,
+  "infinite": false,
+  "nextlayerid": 3,
+  "nextobjectid": 16,
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "forest-tiles",
+      "tilewidth": 64,
+      "tileheight": 32,
+      "tilecount": 4,
+      "columns": 4,
+      "image": "forest-tiles.png",
+      "imagewidth": 256,
+      "imageheight": 32,
+      "margin": 0,
+      "spacing": 0,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "terrain",
+              "type": "string",
+              "value": "grass"
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "properties": [
+            {
+              "name": "terrain",
+              "type": "string",
+              "value": "path"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "properties": [
+            {
+              "name": "terrain",
+              "type": "string",
+              "value": "stone"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "properties": [
+            {
+              "name": "terrain",
+              "type": "string",
+              "value": "grass-detail"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Ground",
+      "type": "tilelayer",
+      "x": 0,
+      "y": 0,
+      "width": 13,
+      "height": 13,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        4,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "encoding": "csv"
+    },
+    {
+      "id": 2,
+      "name": "Objects",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "Tree 1",
+          "type": "tree",
+          "class": "tree",
+          "x": 416,
+          "y": 136,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Tree 2",
+          "type": "tree",
+          "class": "tree",
+          "x": 448,
+          "y": 152,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Tree 3",
+          "type": "tree",
+          "class": "tree",
+          "x": 640,
+          "y": 248,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Tree 4",
+          "type": "tree",
+          "class": "tree",
+          "x": 672,
+          "y": 264,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "Tree 5",
+          "type": "tree",
+          "class": "tree",
+          "x": 320,
+          "y": 152,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "Tree 6",
+          "type": "tree",
+          "class": "tree",
+          "x": 352,
+          "y": 168,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "Tree 7",
+          "type": "tree",
+          "class": "tree",
+          "x": 608,
+          "y": 296,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "Tree 8",
+          "type": "tree",
+          "class": "tree",
+          "x": 640,
+          "y": 312,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 11
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "Tree 9",
+          "type": "tree",
+          "class": "tree",
+          "x": 320,
+          "y": 216,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "Tree 10",
+          "type": "tree",
+          "class": "tree",
+          "x": 512,
+          "y": 312,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "Tree 11",
+          "type": "tree",
+          "class": "tree",
+          "x": 224,
+          "y": 232,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "Tree 12",
+          "type": "tree",
+          "class": "tree",
+          "x": 480,
+          "y": 360,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "Tree 13",
+          "type": "tree",
+          "class": "tree",
+          "x": 224,
+          "y": 296,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "Tree 14",
+          "type": "tree",
+          "class": "tree",
+          "x": 352,
+          "y": 360,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tree"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "blocksMovement",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "Ancient Marker",
+          "type": "ancient-marker",
+          "class": "landmark",
+          "x": 576,
+          "y": 184,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "ancient-marker"
+            },
+            {
+              "name": "col",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "row",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

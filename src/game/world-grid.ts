@@ -1,17 +1,55 @@
-export type GridPosition = Readonly<{ col: number; row: number }>
+import forestMap from './maps/forest.json'
 
+export type GridPosition = Readonly<{ col: number; row: number }>
 export type GridDelta = Readonly<{ col: number; row: number }>
 
-export const GRID_SIZE = 13
+type TiledObject = {
+  properties?: Array<{ name: string; value: string | number | boolean }>
+}
+type TiledLayer = {
+  name: string
+  type: string
+  objects?: TiledObject[]
+}
+type TiledMap = { layers: TiledLayer[] }
 
+export const GRID_SIZE = 13
 export const START_POSITION: GridPosition = Object.freeze({ col: 6, row: 9 })
 
-export const BLOCKED_TILES: readonly GridPosition[] = Object.freeze([
-  { col: 2, row: 2 }, { col: 3, row: 2 }, { col: 9, row: 2 }, { col: 10, row: 2 },
-  { col: 1, row: 4 }, { col: 2, row: 4 }, { col: 10, row: 4 }, { col: 11, row: 4 },
-  { col: 3, row: 6 }, { col: 9, row: 6 }, { col: 2, row: 8 }, { col: 10, row: 8 },
-  { col: 4, row: 10 }, { col: 8, row: 10 },
-])
+const tiledMap = forestMap as unknown as TiledMap
+const objectsLayer = tiledMap.layers.find(
+  (layer) => layer.type === 'objectgroup' && layer.name === 'Objects',
+)
+const mapObjects = objectsLayer?.objects ?? []
+
+function propertyValue(object: TiledObject, name: string) {
+  return object.properties?.find((property) => property.name === name)?.value
+}
+
+function positionFromObject(object: TiledObject): GridPosition {
+  return {
+    col: Number(propertyValue(object, 'col')),
+    row: Number(propertyValue(object, 'row')),
+  }
+}
+
+export const BLOCKED_TILES: readonly GridPosition[] = Object.freeze(
+  mapObjects
+    .filter(
+      (object) =>
+        propertyValue(object, 'kind') === 'tree' &&
+        propertyValue(object, 'blocksMovement') === true,
+    )
+    .map(positionFromObject),
+)
+
+const ancientMarker = mapObjects.find(
+  (object) => propertyValue(object, 'kind') === 'ancient-marker',
+)
+
+export const ANCIENT_MARKER_POSITION: GridPosition = Object.freeze(
+  ancientMarker ? positionFromObject(ancientMarker) : { col: 6, row: 1 },
+)
 
 const blockedKeys = new Set(BLOCKED_TILES.map(({ col, row }) => `${col},${row}`))
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ANCIENT_MARKER_POSITION,
   BLOCKED_TILES,
   GRID_SIZE,
   START_POSITION,
@@ -8,16 +9,26 @@ import {
   toIsometricPosition,
 } from './world-grid'
 
-describe('isometric world grid', () => {
+describe('Tiled isometric forest map', () => {
   it('keeps the starting tile inside the walkable map', () => {
     expect(isWalkable(START_POSITION)).toBe(true)
     expect(GRID_SIZE).toBe(13)
   })
 
+  it('derives tree collision from the Tiled object layer', () => {
+    expect(BLOCKED_TILES).toHaveLength(14)
+    expect(BLOCKED_TILES).toContainEqual({ col: 2, row: 2 })
+    expect(isWalkable({ col: 2, row: 2 })).toBe(false)
+    expect(isWalkable({ col: 3, row: 3 })).toBe(true)
+  })
+
+  it('reads the ancient marker position from Tiled metadata', () => {
+    expect(ANCIENT_MARKER_POSITION).toEqual({ col: 6, row: 1 })
+  })
+
   it('blocks movement outside the map and into obstacles', () => {
     expect(moveOnGrid({ col: 0, row: 0 }, { col: -1, row: 0 })).toBeNull()
     expect(moveOnGrid({ col: 1, row: 2 }, { col: 1, row: 0 })).toBeNull()
-    expect(BLOCKED_TILES.length).toBeGreaterThan(0)
   })
 
   it('only allows one-tile orthogonal movement', () => {

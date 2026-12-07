@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import {
+  ANCIENT_MARKER_POSITION,
   BLOCKED_TILES,
   START_POSITION,
   toIsometricPosition,
@@ -8,13 +9,8 @@ import {
 
 const TILE_WIDTH = 64
 const TILE_HEIGHT = 32
-const MAP_WIDTH = 13
-const MAP_HEIGHT = 13
+const MAP_BOUNDS = { width: 832, height: 520 }
 const ORIGIN = { x: 416, y: 72 }
-
-const STONE_KEYS = new Set(
-  Array.from({ length: 7 }, (_, index) => `6,${index + 2}`),
-)
 
 export class IsometricWorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Graphics
@@ -23,47 +19,41 @@ export class IsometricWorldScene extends Phaser.Scene {
     super('IsometricWorld')
   }
 
+  preload(): void {
+    this.load.tilemapTiledJSON(
+      'forest-map',
+      new URL('./maps/forest.json', import.meta.url).href,
+    )
+    this.load.image(
+      'forest-tiles',
+      new URL('./maps/forest-tiles.png', import.meta.url).href,
+    )
+  }
+
   create(): void {
-    this.drawGround()
+    const map = this.make.tilemap({ key: 'forest-map' })
+    const tileset = map.addTilesetImage('forest-tiles', 'forest-tiles')
+
+    if (!tileset) {
+      throw new Error('Não foi possível carregar o tileset do Bosque do Limiar.')
+    }
+
+    const ground = map.createLayer('Ground', tileset, 0, ORIGIN.y)
+    if (!ground) {
+      throw new Error('A camada Ground não foi encontrada no mapa Tiled.')
+    }
+
+    ground.setDepth(0)
     this.drawTrees()
     this.drawAncientMarker()
     this.createPlayer()
 
-    this.cameras.main.setBounds(0, 0, 832, 520)
+    this.cameras.main.setBounds(0, 0, MAP_BOUNDS.width, MAP_BOUNDS.height)
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12)
 
     this.game.events.on('world:set-position', this.setPlayerPosition, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown, this)
     this.game.events.emit('world:ready')
-  }
-
-  private drawGround(): void {
-    const ground = this.add.graphics()
-
-    for (let row = 0; row < MAP_HEIGHT; row += 1) {
-      for (let col = 0; col < MAP_WIDTH; col += 1) {
-        const { x, y } = toIsometricPosition({ col, row }, ORIGIN, TILE_WIDTH, TILE_HEIGHT)
-        const key = `${col},${row}`
-        const isStone = STONE_KEYS.has(key)
-        const isPath = col === 6 || row === 9 || (col >= 5 && col <= 7 && row >= 8)
-        const color = isStone ? 0x71847a : isPath ? 0x927d5b : 0x527653
-
-        ground.fillStyle(color, 1)
-        ground.fillPoints([
-          new Phaser.Math.Vector2(x, y - TILE_HEIGHT / 2),
-          new Phaser.Math.Vector2(x + TILE_WIDTH / 2, y),
-          new Phaser.Math.Vector2(x, y + TILE_HEIGHT / 2),
-          new Phaser.Math.Vector2(x - TILE_WIDTH / 2, y),
-        ], true)
-        ground.lineStyle(1, 0x20372e, 0.45)
-        ground.strokePoints([
-          new Phaser.Math.Vector2(x, y - TILE_HEIGHT / 2),
-          new Phaser.Math.Vector2(x + TILE_WIDTH / 2, y),
-          new Phaser.Math.Vector2(x, y + TILE_HEIGHT / 2),
-          new Phaser.Math.Vector2(x - TILE_WIDTH / 2, y),
-        ], true)
-      }
-    }
   }
 
   private drawTrees(): void {
@@ -77,12 +67,17 @@ export class IsometricWorldScene extends Phaser.Scene {
       tree.fillStyle(0x709568, 1)
       tree.fillTriangle(-15, -20, 15, -20, 0, -61)
       tree.setPosition(x, y - 10)
-      tree.setDepth(y)
+      tree.setDepth(y + 10)
     })
   }
 
   private drawAncientMarker(): void {
-    const { x, y } = toIsometricPosition({ col: 6, row: 1 }, ORIGIN, TILE_WIDTH, TILE_HEIGHT)
+    const { x, y } = toIsometricPosition(
+      ANCIENT_MARKER_POSITION,
+      ORIGIN,
+      TILE_WIDTH,
+      TILE_HEIGHT,
+    )
     const marker = this.add.graphics()
     marker.fillStyle(0x7c9a86, 1)
     marker.fillTriangle(0, -42, -16, 0, 16, 0)
