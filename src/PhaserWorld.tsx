@@ -5,17 +5,40 @@ import type { GridPosition } from './game/world-grid'
 
 type PhaserWorldProps = {
   position: GridPosition
+  isPaused: boolean
+  soundEnabled: boolean
+  onReady: () => void
 }
 
-function PhaserWorld({ position }: PhaserWorldProps) {
+function PhaserWorld({ position, isPaused, soundEnabled, onReady }: PhaserWorldProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
   const latestPositionRef = useRef(position)
+  const latestPausedRef = useRef(isPaused)
+  const latestSoundEnabledRef = useRef(soundEnabled)
+  const onReadyRef = useRef(onReady)
 
   useEffect(() => {
     latestPositionRef.current = position
     gameRef.current?.events.emit('world:set-position', position)
   }, [position])
+
+  useEffect(() => {
+    latestPausedRef.current = isPaused
+    const game = gameRef.current
+    if (!game) return
+    if (isPaused) game.scene.pause('IsometricWorld')
+    else game.scene.resume('IsometricWorld')
+  }, [isPaused])
+
+  useEffect(() => {
+    latestSoundEnabledRef.current = soundEnabled
+    if (gameRef.current) gameRef.current.sound.mute = !soundEnabled
+  }, [soundEnabled])
+
+  useEffect(() => {
+    onReadyRef.current = onReady
+  }, [onReady])
 
   useEffect(() => {
     const host = hostRef.current
@@ -38,10 +61,13 @@ function PhaserWorld({ position }: PhaserWorldProps) {
     gameRef.current = game
     game.events.once('world:ready', () => {
       game.events.emit('world:set-position', latestPositionRef.current)
+      game.sound.mute = !latestSoundEnabledRef.current
+      if (latestPausedRef.current) game.scene.pause('IsometricWorld')
       const canvas = game.canvas
       canvas.setAttribute('aria-label', 'Mapa isométrico interativo do Bosque do Limiar')
       canvas.setAttribute('role', 'img')
       canvas.setAttribute('tabindex', '0')
+      onReadyRef.current()
     })
 
     return () => {
