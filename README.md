@@ -26,6 +26,8 @@ The first explorable area is `src/game/maps/forest.json`, authored in Tiled with
 
 The map uses the adjacent `forest-tiles.png` atlas (with `forest-tiles.svg` as its editable vector source). Keep the tileset name, image filename, layer names, and object properties in sync when editing the map. See [the map authoring notes](docs/maps/README.md).
 
+The player uses an original 4-direction pixel-art sprite sheet with idle and walking animations. See [the character asset notes](docs/characters/README.md).
+
 ## Team
 | Role / Function | Assignment |
 |-----------------|------------|
