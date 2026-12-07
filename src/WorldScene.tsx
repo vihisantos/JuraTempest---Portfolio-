@@ -107,6 +107,11 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
         <div>
           <strong>DIÁRIO DE VIAGEM</strong>
           <p>{message}</p>
+          {nearbyNpc && (
+            <button className="world-dialogue__action" onClick={interact} type="button">
+              FALAR COM {nearbyNpc.name.toUpperCase()} <span>[E]</span>
+            </button>
+          )}
         </div>
       </aside>
 
