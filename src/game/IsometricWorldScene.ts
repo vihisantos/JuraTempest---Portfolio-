@@ -6,14 +6,21 @@ import {
   toIsometricPosition,
   type GridPosition,
 } from './world-grid'
+import {
+  directionFromGridDelta,
+  type IsometricDirection,
+} from './character-direction'
 
 const TILE_WIDTH = 64
 const TILE_HEIGHT = 32
 const MAP_BOUNDS = { width: 832, height: 520 }
 const ORIGIN = { x: 416, y: 72 }
+const DIRECTIONS: IsometricDirection[] = ['ne', 'se', 'sw', 'nw']
 
 export class IsometricWorldScene extends Phaser.Scene {
-  private player!: Phaser.GameObjects.Graphics
+  private player!: Phaser.GameObjects.Sprite
+  private playerPosition: GridPosition = START_POSITION
+  private facing: IsometricDirection = 'ne'
 
   constructor() {
     super('IsometricWorld')
@@ -27,6 +34,11 @@ export class IsometricWorldScene extends Phaser.Scene {
     this.load.image(
       'forest-tiles',
       new URL('./maps/forest-tiles.png', import.meta.url).href,
+    )
+    this.load.spritesheet(
+      'hero-adventurer',
+      new URL('./assets/hero-adventurer.png', import.meta.url).href,
+      { frameWidth: 32, frameHeight: 48 },
     )
   }
 
@@ -46,6 +58,7 @@ export class IsometricWorldScene extends Phaser.Scene {
     ground.setDepth(0)
     this.drawTrees()
     this.drawAncientMarker()
+    this.createPlayerAnimations()
     this.createPlayer()
 
     this.cameras.main.setBounds(0, 0, MAP_BOUNDS.width, MAP_BOUNDS.height)
@@ -89,27 +102,63 @@ export class IsometricWorldScene extends Phaser.Scene {
     marker.setDepth(y)
   }
 
+  private createPlayerAnimations(): void {
+    DIRECTIONS.forEach((direction, row) => {
+      const firstFrame = row * 4
+      this.anims.create({
+        key: `hero-idle-${direction}`,
+        frames: this.anims.generateFrameNumbers('hero-adventurer', {
+          frames: [firstFrame, firstFrame + 2],
+        }),
+        frameRate: 2,
+        repeat: -1,
+      })
+      this.anims.create({
+        key: `hero-walk-${direction}`,
+        frames: this.anims.generateFrameNumbers('hero-adventurer', {
+          frames: [firstFrame + 1, firstFrame + 2, firstFrame + 3, firstFrame + 2],
+        }),
+        frameRate: 9,
+        repeat: -1,
+      })
+    })
+  }
+
   private createPlayer(): void {
-    this.player = this.add.graphics()
-    this.player.fillStyle(0x0b1717, 0.35)
-    this.player.fillEllipse(0, 0, 27, 9)
-    this.player.fillStyle(0x8d3e48, 1)
-    this.player.fillTriangle(-11, -18, 11, -18, 0, 4)
-    this.player.fillStyle(0x334d5a, 1)
-    this.player.fillRect(-7, -30, 14, 20)
-    this.player.lineStyle(2, 0xd5b77e, 1)
-    this.player.strokeRect(-7, -30, 14, 20)
-    this.player.fillStyle(0xe2b68d, 1)
-    this.player.fillCircle(0, -38, 8)
-    this.player.fillStyle(0x493d43, 1)
-    this.player.fillRect(-8, -45, 16, 7)
-    this.setPlayerPosition(START_POSITION)
+    const { x, y } = toIsometricPosition(
+      START_POSITION,
+      ORIGIN,
+      TILE_WIDTH,
+      TILE_HEIGHT,
+    )
+    this.player = this.add
+      .sprite(x, y - 4, 'hero-adventurer', 0)
+      .setOrigin(0.5, 0.9)
+      .setScale(1.25)
+      .setDepth(y + 1)
+    this.player.play(`hero-idle-${this.facing}`)
   }
 
   private setPlayerPosition(position: GridPosition): void {
     if (!this.player) return
 
-    const { x, y } = toIsometricPosition(position, ORIGIN, TILE_WIDTH, TILE_HEIGHT)
+    const delta = {
+      col: position.col - this.playerPosition.col,
+      row: position.row - this.playerPosition.row,
+    }
+    const nextFacing = directionFromGridDelta(delta)
+    if (nextFacing) {
+      this.facing = nextFacing
+      this.player.play(`hero-walk-${this.facing}`, true)
+    }
+
+    const { x, y } = toIsometricPosition(
+      position,
+      ORIGIN,
+      TILE_WIDTH,
+      TILE_HEIGHT,
+    )
+    this.tweens.killTweensOf(this.player)
     this.tweens.add({
       targets: this.player,
       x,
@@ -117,7 +166,9 @@ export class IsometricWorldScene extends Phaser.Scene {
       duration: 140,
       ease: 'Sine.easeOut',
       onUpdate: () => this.player.setDepth(y + 1),
+      onComplete: () => this.player.play(`hero-idle-${this.facing}`, true),
     })
+    this.playerPosition = position
   }
 
   private handleShutdown(): void {
