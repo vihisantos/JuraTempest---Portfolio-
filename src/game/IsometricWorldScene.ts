@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FOREST_DECORATIONS } from './forest-decoration'
 import {
   ANCIENT_MARKER_POSITION,
   BLOCKED_TILES,
@@ -45,6 +46,7 @@ export class IsometricWorldScene extends Phaser.Scene {
 
     ground.setDepth(0)
     this.drawTrees()
+    this.drawForestDetails()
     this.drawAncientMarker()
     this.createPlayer()
 
@@ -68,6 +70,36 @@ export class IsometricWorldScene extends Phaser.Scene {
       tree.fillTriangle(-15, -20, 15, -20, 0, -61)
       tree.setPosition(x, y - 10)
       tree.setDepth(y + 10)
+    })
+  }
+
+  private drawForestDetails(): void {
+    FOREST_DECORATIONS.forEach((decoration) => {
+      const { x, y } = toIsometricPosition(decoration, ORIGIN, TILE_WIDTH, TILE_HEIGHT)
+      const detail = this.add.graphics()
+
+      if (decoration.kind === 'flower') {
+        detail.fillStyle(0x8eaf79, 1)
+        detail.fillEllipse(-3, 0, 8, 4)
+        detail.fillEllipse(4, 2, 7, 4)
+        detail.fillStyle(decoration.variant === 0 ? 0xe8c98b : 0xb9a6cf, 1)
+        detail.fillCircle(0, -3, 2)
+      } else if (decoration.kind === 'fern') {
+        detail.lineStyle(2, 0x709568, 1)
+        detail.lineBetween(0, 2, 0, -8)
+        detail.lineBetween(0, -3, -6, -7)
+        detail.lineBetween(0, -5, 6, -10)
+        detail.lineBetween(0, 0, 6, -3)
+        detail.lineBetween(0, -1, -5, -3)
+      } else {
+        detail.fillStyle(0x52645d, 1)
+        detail.fillEllipse(0, 0, 13, 7)
+        detail.fillStyle(0x87958a, 1)
+        detail.fillEllipse(-2, -2, 6, 3)
+      }
+
+      detail.setPosition(x, y - 2)
+      detail.setDepth(y + 2)
     })
   }
 
