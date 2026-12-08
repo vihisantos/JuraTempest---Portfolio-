@@ -29,6 +29,6 @@ describe('Tempest opening experience', () => {
 
     fireEvent.keyDown(window, { key: 'ArrowUp' })
 
-    expect(screen.getByText('001 PASSOS')).toBeInTheDocument()
+    expect(screen.getByText(/001\s+PASSOS/)).toBeInTheDocument()
   })
 })
