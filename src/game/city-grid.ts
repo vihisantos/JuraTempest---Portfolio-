@@ -1,6 +1,6 @@
 import type { GridDelta, GridPosition } from './world-grid'
 
-export const CITY_ENTRY_POSITION: GridPosition = Object.freeze({ col: 5, row: 10 })
+export const CITY_ENTRY_POSITION: GridPosition = Object.freeze({ col: 5, row: 2 })
 const CITY_BLOCKED = new Set(['3,3', '4,3', '7,3', '8,3', '3,4', '4,4', '7,4', '8,4', '5,5', '6,5'])
 
 export function moveInCity(current: GridPosition, delta: GridDelta): GridPosition | null {
