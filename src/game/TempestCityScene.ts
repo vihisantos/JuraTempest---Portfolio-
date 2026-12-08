@@ -25,7 +25,12 @@ export class TempestCityScene extends Phaser.Scene {
     const g = this.add.graphics()
     for (let row = 0; row < 12; row += 1) for (let col = 0; col < 12; col += 1) {
       const { x, y } = toIsometricPosition({ col, row }, ORIGIN, TILE_WIDTH, TILE_HEIGHT)
-      const points = [{ x, y: y - 16 }, { x: x + 32, y }, { x, y: y + 16 }, { x: x - 32, y }]
+      const points = [
+        new Phaser.Math.Vector2(x, y - 16),
+        new Phaser.Math.Vector2(x + 32, y),
+        new Phaser.Math.Vector2(x, y + 16),
+        new Phaser.Math.Vector2(x - 32, y),
+      ]
       g.fillStyle((row + col) % 2 === 0 ? 0x657b70 : 0x596f66, 1); g.fillPoints(points, true)
       g.lineStyle(1, 0x354a46, 0.35); g.strokePoints(points, true)
     }
