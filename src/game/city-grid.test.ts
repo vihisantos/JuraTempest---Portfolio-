@@ -7,5 +7,5 @@ describe('Tempest city movement', () => {
     expect(moveInCity(CITY_ENTRY_POSITION, { col: 0, row: -1 })).toEqual({ col: 5, row: 9 })
     expect(moveInCity({ col: 0, row: 0 }, { col: -1, row: 0 })).toBeNull()
   })
-  it('keeps buildings impassable', () => expect(moveInCity({ col: 2, row: 5 }, { col: 0, row: -1 })).toBeNull())
+  it('keeps buildings impassable', () => expect(moveInCity({ col: 3, row: 5 }, { col: 0, row: -1 })).toBeNull())
 })
