@@ -14,7 +14,8 @@ type TiledLayer = {
 type TiledMap = { layers: TiledLayer[] }
 
 export const GRID_SIZE = 40
-export const START_POSITION: GridPosition = Object.freeze({ col: 6, row: 9 })
+export const START_POSITION: GridPosition = Object.freeze({ col: 5, row: 23 })
+export const ROAD_SIGN_POSITION: GridPosition = Object.freeze({ col: 35, row: 10 })
 
 const tiledMap = forestMap as unknown as TiledMap
 const objectsLayer = tiledMap.layers.find(
@@ -75,7 +76,7 @@ export function moveOnGrid(
 
 export function toIsometricPosition(
   position: GridPosition,
-  origin = { x: 416, y: 72 },
+  origin = { x: 1280, y: 72 },
   tileWidth = 64,
   tileHeight = 32,
 ): { x: number; y: number } {

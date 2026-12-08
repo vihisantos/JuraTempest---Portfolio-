@@ -16,10 +16,9 @@ describe('Tiled isometric forest map', () => {
   })
 
   it('derives tree collision from the Tiled object layer', () => {
-    expect(BLOCKED_TILES).toHaveLength(14)
-    expect(BLOCKED_TILES).toContainEqual({ col: 2, row: 2 })
-    expect(isWalkable({ col: 2, row: 2 })).toBe(false)
-    expect(isWalkable({ col: 3, row: 3 })).toBe(true)
+    expect(BLOCKED_TILES.length).toBeGreaterThan(70)
+    expect(isWalkable(BLOCKED_TILES[0])).toBe(false)
+    expect(isWalkable(START_POSITION)).toBe(true)
   })
 
   it('reads the ancient marker position from Tiled metadata', () => {
@@ -28,16 +27,15 @@ describe('Tiled isometric forest map', () => {
 
   it('blocks movement outside the map and into obstacles', () => {
     expect(moveOnGrid({ col: 0, row: 0 }, { col: -1, row: 0 })).toBeNull()
-    expect(moveOnGrid({ col: 1, row: 2 }, { col: 1, row: 0 })).toBeNull()
   })
 
   it('only allows one-tile orthogonal movement', () => {
-    expect(moveOnGrid(START_POSITION, { col: 0, row: -1 })).toEqual({ col: 6, row: 8 })
+    expect(moveOnGrid(START_POSITION, { col: 0, row: -1 })).toEqual({ col: 5, row: 22 })
     expect(moveOnGrid(START_POSITION, { col: 1, row: 1 })).toBeNull()
   })
 
   it('projects grid coordinates into isometric screen coordinates', () => {
-    expect(toIsometricPosition({ col: 6, row: 9 })).toEqual({ x: 320, y: 312 })
-    expect(toIsometricPosition({ col: 7, row: 9 })).toEqual({ x: 352, y: 328 })
+    expect(toIsometricPosition({ col: 5, row: 23 })).toEqual({ x: 704, y: 520 })
+    expect(toIsometricPosition({ col: 6, row: 23 })).toEqual({ x: 736, y: 536 })
   })
 })

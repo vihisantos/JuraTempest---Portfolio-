@@ -16,7 +16,7 @@ import './world-scene.css'
 
 function WorldScene({ onReturn }: { onReturn: () => void }) {
   const [player, setPlayer] = useState<GridPosition>(START_POSITION)
-  const [message, setMessage] = useState('Explore o bosque. Há algo antigo esperando ao norte.')
+  const [message, setMessage] = useState('Você desperta em uma floresta densa. Encontre a trilha que leva à estrada de Tempest.')
   const [steps, setSteps] = useState(0)
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null)
   const nearbyNpc = findNearbyForestNpc(player)
@@ -57,7 +57,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
     setMessage(
       next.col === 6 && next.row <= 3
         ? 'As pedras antigas vibram sob seus pés...'
-        : 'O Bosque do Limiar se estende diante de você.',
+        : 'A floresta é densa, mas uma trilha parece cortar o bosque.',
     )
   }, [dialogue, player])
 
@@ -112,7 +112,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
           <span className="world-hud__crest">J</span>
           <span>
             <strong>TEMPEST</strong>
-            <small>BOSQUE DO LIMIAR</small>
+            <small>FLORESTA DE ENTRADA</small>
           </span>
         </div>
         <div className="world-hud__status">
