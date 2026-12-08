@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react'
 import Phaser from 'phaser'
 import { IsometricWorldScene } from './game/IsometricWorldScene'
+import { TempestCityScene } from './game/TempestCityScene'
 import type { GridPosition } from './game/world-grid'
 
 type PhaserWorldProps = {
   position: GridPosition
+  region: 'forest' | 'tempest'
 }
 
-function PhaserWorld({ position }: PhaserWorldProps) {
+function PhaserWorld({ position, region }: PhaserWorldProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
   const latestPositionRef = useRef(position)
@@ -16,6 +18,12 @@ function PhaserWorld({ position }: PhaserWorldProps) {
     latestPositionRef.current = position
     gameRef.current?.events.emit('world:set-position', position)
   }, [position])
+
+  useEffect(() => {
+    if (!gameRef.current) return
+    latestPositionRef.current = position
+    gameRef.current.scene.start(region === 'forest' ? 'IsometricWorld' : 'TempestCity', { position: latestPositionRef.current })
+  }, [region])
 
   useEffect(() => {
     const host = hostRef.current
@@ -32,7 +40,7 @@ function PhaserWorld({ position }: PhaserWorldProps) {
         width: 960,
         height: 600,
       },
-      scene: [IsometricWorldScene],
+      scene: [IsometricWorldScene, TempestCityScene],
     })
 
     gameRef.current = game

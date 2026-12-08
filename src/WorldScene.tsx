@@ -7,7 +7,9 @@ import {
   type DialogueSession,
 } from './game/dialogue-runtime'
 import { DIALOGUES } from './game/dialogues'
+import { CITY_ENTRY_POSITION, moveInCity } from './game/city-grid'
 import {
+  ROAD_SIGN_POSITION,
   START_POSITION,
   moveOnGrid,
   type GridPosition,
@@ -16,10 +18,11 @@ import './world-scene.css'
 
 function WorldScene({ onReturn }: { onReturn: () => void }) {
   const [player, setPlayer] = useState<GridPosition>(START_POSITION)
+  const [region, setRegion] = useState<'forest' | 'tempest'>('forest')
   const [message, setMessage] = useState('Você desperta em uma floresta densa. Encontre a trilha que leva à estrada de Tempest.')
   const [steps, setSteps] = useState(0)
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null)
-  const nearbyNpc = findNearbyForestNpc(player)
+  const nearbyNpc = region === 'forest' ? findNearbyForestNpc(player) : null
   const activeDialogue = dialogue ? DIALOGUES[dialogue.dialogueId] : undefined
   const currentNode = activeDialogue && dialogue
     ? getDialogueNode(activeDialogue, dialogue.nodeId)
@@ -46,20 +49,33 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
   const move = useCallback((colDelta: number, rowDelta: number) => {
     if (dialogue) return
 
-    const next = moveOnGrid(player, { col: colDelta, row: rowDelta })
-    if (!next || isForestNpcTile(next)) {
+    const delta = { col: colDelta, row: rowDelta }
+    const onRoad = (tile: GridPosition) => tile.row === ROAD_SIGN_POSITION.row && tile.col >= ROAD_SIGN_POSITION.col && tile.col <= 39
+    const next = region === 'tempest'
+      ? moveInCity(player, delta)
+      : onRoad(player) && rowDelta === 0 && colDelta === 1
+        ? { col: player.col + 1, row: player.row }
+        : moveOnGrid(player, delta)
+    if (!next || (region === 'forest' && !onRoad(next) && isForestNpcTile(next))) {
       setMessage('O caminho está bloqueado. Procure outra passagem.')
       return
     }
 
-    setPlayer(next)
     setSteps((count) => count + 1)
-    setMessage(
-      next.col === 6 && next.row <= 3
+    if (region === 'forest' && next.col === 39 && next.row === ROAD_SIGN_POSITION.row) {
+      setRegion('tempest')
+      setPlayer(CITY_ENTRY_POSITION)
+      setDialogue(null)
+      setMessage('Os portões de Tempest se abrem. Você finalmente chegou à cidade!')
+      return
+    }
+    setPlayer(next)
+    setMessage(region === 'tempest'
+      ? 'As ruas de Tempest guardam histórias em cada esquina.'
+      : next.col === 6 && next.row <= 3
         ? 'As pedras antigas vibram sob seus pés...'
-        : 'A floresta é densa, mas uma trilha parece cortar o bosque.',
-    )
-  }, [dialogue, player])
+        : 'A floresta é densa, mas uma trilha parece cortar o bosque.')
+  }, [dialogue, player, region])
 
   const continueDialogue = useCallback((choiceId?: string) => {
     if (!dialogue || !activeDialogue || !currentNode) return
@@ -112,7 +128,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
           <span className="world-hud__crest">J</span>
           <span>
             <strong>TEMPEST</strong>
-            <small>FLORESTA DE ENTRADA</small>
+            <small>{region === 'forest' ? 'FLORESTA DE ENTRADA' : 'CIDADE DE TEMPEST'}</small>
           </span>
         </div>
         <div className="world-hud__status">
@@ -125,7 +141,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
       </header>
 
       <section className="world-viewport" aria-label="Área explorável do Bosque do Limiar">
-        <PhaserWorld position={player} />
+        <PhaserWorld position={player} region={region} />
         <span className="sr-only" role="img" aria-label="Personagem do jogador">
           Personagem do jogador no bosque
         </span>
@@ -136,6 +152,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
         <div className="world-dialogue__content">
           <strong>{currentNode?.speaker ?? 'DIÁRIO DE VIAGEM'}</strong>
           <p>{currentNode?.text ?? message}</p>
+          {region === 'forest' && player.col === ROAD_SIGN_POSITION.col && player.row === ROAD_SIGN_POSITION.row && <span className="world-dialogue__hint">SIGA A ESTRADA PARA LESTE → TEMPEST</span>}
           {!dialogue && nearbyNpc && (
             <button className="world-dialogue__action" onClick={interact} type="button">
               FALAR COM {nearbyNpc.name.toUpperCase()} <span>[E]</span>
@@ -168,7 +185,7 @@ function WorldScene({ onReturn }: { onReturn: () => void }) {
       </div>
 
       <div className="world-help">
-        <span>W A S D</span> OU <span>↑ ↓ ← →</span> PARA SE MOVER
+        <span>W A S D</span> OU <span>↑ ↓ ← →</span> PARA SE MOVER · {region === 'forest' ? 'E PARA INTERAGIR' : 'EXPLORANDO TEMPEST'}
       </div>
     </main>
   )
